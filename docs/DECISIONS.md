@@ -28,7 +28,7 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 ## 2026-11-28: Posts, post categories and post tags are their own add-on (UAMS-Web/aether-posts#1)
 
-**Decision.** `aether-posts` (package `uams-web/aether-posts`, namespace `UAMSWebAetherPosts`) holds the `posts`, `post_categories` and `post_tags` collections, shared by every site that publishes posts. It started from `UAMS-Web/statamic-addon-template` and carries no `LICENSE` until the general decision from UAMS legal in `UAMS-Web/uams-statamic#261`.
+**Decision.** `aether-posts` (package `uams-web/aether-posts`, namespace `UAMSWebAetherPosts`) holds the `posts`, `post_categories` and `post_tags` collections, shared by every site that publishes posts. It started from `UAMS-Web/statamic-addon-template` and is MIT licensed, as the other add-ons are, ahead of the general decision from UAMS legal in `UAMS-Web/uams-statamic#261`.
 
 **Why.** The move of every remaining collection out of the site into add-ons was decided in `UAMS-Web/uams-statamic#1608`: each collection group gets one definition that every consuming site installs, instead of a copy in the site. The table on that ticket assigns `posts`, `post_categories` and `post_tags` to `aether-posts`, shared.
 
