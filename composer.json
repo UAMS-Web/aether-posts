@@ -1,12 +1,13 @@
 {
-    "name": "uams-web/statamic-addon-template",
-    "description": "Starting point for UAMS Statamic add-ons. Replace this description when you start an add-on from it.",
+    "name": "uams-web/aether-posts",
+    "description": "Posts, post categories and post tags for Statamic sites.",
     "keywords": [
         "statamic",
         "statamic-addon"
     ],
+    "license": "MIT",
     "type": "statamic-addon",
-    "homepage": "https://github.com/UAMS-Web/statamic-addon-template",
+    "homepage": "https://github.com/UAMS-Web/aether-posts",
     "authors": [
         {
             "name": "UAMS Web Services"
@@ -17,27 +18,27 @@
         }
     ],
     "support": {
-        "issues": "https://github.com/UAMS-Web/statamic-addon-template/issues",
-        "source": "https://github.com/UAMS-Web/statamic-addon-template"
+        "issues": "https://github.com/UAMS-Web/aether-posts/issues",
+        "source": "https://github.com/UAMS-Web/aether-posts"
     },
     "autoload": {
         "psr-4": {
-            "UAMSWeb\\AddonTemplate\\": "src/"
+            "UAMSWebAetherPosts\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "UAMSWeb\\AddonTemplate\\Tests\\": "tests/"
+            "UAMSWebAetherPosts\\Tests\\": "tests/"
         }
     },
     "extra": {
         "statamic": {
-            "name": "Addon Template",
-            "description": "Replace this description when you start an add-on from the template."
+            "name": "Aether Posts",
+            "description": "Posts, post categories and post tags for Statamic sites."
         },
         "laravel": {
             "providers": [
-                "UAMSWeb\\AddonTemplate\\ServiceProvider"
+                "UAMSWebAetherPosts\\ServiceProvider"
             ]
         },
         "composer-exit-on-patch-failure": true
