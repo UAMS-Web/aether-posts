@@ -26,12 +26,12 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 ---
 
-## 2026-10-14: Started from the add-on template (repository setup)
+## 2026-11-28: Posts, post categories and post tags are their own add-on (UAMS-Web/aether-posts#1)
 
-**Decision.** This repository started from `UAMS-Web/statamic-addon-template`. It carries no synced files (`.agents/`, `.claude/`, `.cursor/`) and no `LICENSE`, and `composer.json` has no `license` field.
+**Decision.** `aether-posts` (package `uams-web/aether-posts`, namespace `UAMSWebAetherPosts`) holds the `posts`, `post_categories` and `post_tags` collections, shared by every site that publishes posts. It started from `UAMS-Web/statamic-addon-template` and carries no `LICENSE` until the general decision from UAMS legal in `UAMS-Web/uams-statamic#261`.
 
-**Why.** The shared rules and skills reach a repository by onboarding it to the sync in `UAMS-Web/uams-claude-skills`, not by copying a snapshot that goes stale. The license waits on the general decision from UAMS legal in `UAMS-Web/uams-statamic#261`.
+**Why.** The move of every remaining collection out of the site into add-ons was decided in `UAMS-Web/uams-statamic#1608`: each collection group gets one definition that every consuming site installs, instead of a copy in the site. The table on that ticket assigns `posts`, `post_categories` and `post_tags` to `aether-posts`, shared.
 
-**Rejected.** Snapshotting the synced files into the template: every new add-on would begin with a stale copy that conflicts with its first sync pull request. Copying a license from an existing add-on: legal has not decided which license applies.
+**Rejected.** Leaving the collections in the site, which `UAMS-Web/uams-statamic#1608` decided against for every remaining collection.
 
-**Companion.** `UAMS-Web/uams-statamic#261`.
+**Companion.** `UAMS-Web/aether-posts#1`, `UAMS-Web/uams-statamic#1608`, `UAMS-Web/uams-statamic#1606`.
