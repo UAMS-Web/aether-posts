@@ -46,6 +46,10 @@
     "repositories": [
         {
             "type": "vcs",
+            "url": "https://github.com/UAMS-Web/patches-statamic-cms.git"
+        },
+        {
+            "type": "vcs",
             "url": "https://github.com/UAMS-Web/patches-pest-plugin-mutate.git"
         },
         {
@@ -55,7 +59,8 @@
     ],
     "require": {
         "php": "^8.4",
-        "statamic/cms": "^6.35"
+        "statamic/cms": "^6.35",
+        "uams-web/aether-page-builder": ">=0.1 <1.0"
     },
     "require-dev": {
         "cweagans/composer-patches": "^2.0",
@@ -65,9 +70,11 @@
         "orchestra/testbench": "^11.3",
         "pestphp/pest": "^5.3",
         "pestphp/pest-plugin-phpstan": "^5.2",
+        "phpstan/phpstan-mockery": "^2.0",
         "rector/rector": "^2.7",
         "uams-web/patches-orchestra-testbench-core": "^1.1.0",
-        "uams-web/patches-pest-plugin-mutate": "^1.4.0"
+        "uams-web/patches-pest-plugin-mutate": "^1.4.0",
+        "uams-web/patches-statamic-cms": "^1.4"
     },
     "config": {
         "sort-packages": true,

@@ -35,3 +35,14 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Leaving the collections in the site, which `UAMS-Web/uams-statamic#1608` decided against for every remaining collection.
 
 **Companion.** `UAMS-Web/aether-posts#1`, `UAMS-Web/uams-statamic#1608`, `UAMS-Web/uams-statamic#1606`.
+
+## 2026-11-29: The posts collections arrive in slices; the page builder News block waits for its release (UAMS-Web/aether-posts#5)
+
+**Decision.** The first move carries the six blueprints, the `uamsweb_post_curation` and `uamsweb_post_subject_matter` fieldsets, the 14 templates, the five scopes, the news springboard and syndication services, the reverse-reference computed and the category link tag. Classes that read site code stay in the site for a later slice: the feed controller, the `news_archive` and `uams_news` tags, the reading-metrics service, the news-release PDF generator and its two listeners, the news-release asset classes, `NewsSectionGrid` with the `news_home` and `news_springboard` tags, and `DepartmentHub`. The News block is registered from here only when the page builder's registry does not already hold it.
+
+**Why.** Each class was read before it moved. Those left behind call classes the site shares with other code (`ProtectEntry`, `DepartmentHubResolver`, `AugmentedEntryIds`, `TagParam`, `WhitespaceDelimitedWordMetrics`), or need packages the add-on would have to start requiring (`spatie/laravel-pdf`, `spatie/browsershot`). `aether-page-builder` 0.1.0 registers `uamsweb_block_news` with its own fieldset, and its registry refuses a second fieldset for a handle, so registering it unconditionally would fail at boot.
+
+**Rejected.** Moving every candidate in one change, which would copy shared site classes into the add-on. Registering the block unconditionally, which breaks boot against the page builder as released.
+
+**Companion.** `UAMS-Web/aether-posts#5`, `UAMS-Web/uams-statamic#1608`.
+
