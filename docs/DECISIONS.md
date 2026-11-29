@@ -26,12 +26,23 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 ---
 
-## 2026-10-14: Started from the add-on template (repository setup)
+## 2026-11-28: Posts, post categories and post tags are their own add-on (UAMS-Web/aether-posts#1)
 
-**Decision.** This repository started from `UAMS-Web/statamic-addon-template`. It carries no synced files (`.agents/`, `.claude/`, `.cursor/`) and no `LICENSE`, and `composer.json` has no `license` field.
+**Decision.** `aether-posts` (package `uams-web/aether-posts`, namespace `UAMSWebAetherPosts`) holds the `posts`, `post_categories` and `post_tags` collections, shared by every site that publishes posts. It started from `UAMS-Web/statamic-addon-template` and is MIT licensed, as the other add-ons are, ahead of the general decision from UAMS legal in `UAMS-Web/uams-statamic#261`.
 
-**Why.** The shared rules and skills reach a repository by onboarding it to the sync in `UAMS-Web/uams-claude-skills`, not by copying a snapshot that goes stale. The license waits on the general decision from UAMS legal in `UAMS-Web/uams-statamic#261`.
+**Why.** The move of every remaining collection out of the site into add-ons was decided in `UAMS-Web/uams-statamic#1608`: each collection group gets one definition that every consuming site installs, instead of a copy in the site. The table on that ticket assigns `posts`, `post_categories` and `post_tags` to `aether-posts`, shared.
 
-**Rejected.** Snapshotting the synced files into the template: every new add-on would begin with a stale copy that conflicts with its first sync pull request. Copying a license from an existing add-on: legal has not decided which license applies.
+**Rejected.** Leaving the collections in the site, which `UAMS-Web/uams-statamic#1608` decided against for every remaining collection.
 
-**Companion.** `UAMS-Web/uams-statamic#261`.
+**Companion.** `UAMS-Web/aether-posts#1`, `UAMS-Web/uams-statamic#1608`, `UAMS-Web/uams-statamic#1606`.
+
+## 2026-11-29: The posts collections arrive in slices; the page builder News block waits for its release (UAMS-Web/aether-posts#5)
+
+**Decision.** The first move carries the six blueprints, the `uamsweb_post_curation` and `uamsweb_post_subject_matter` fieldsets, the 14 templates, the five scopes, the news springboard and syndication services, the reverse-reference computed and the category link tag. Classes that read site code stay in the site for a later slice: the feed controller, the `news_archive` and `uams_news` tags, the reading-metrics service, the news-release PDF generator and its two listeners, the news-release asset classes, `NewsSectionGrid` with the `news_home` and `news_springboard` tags, and `DepartmentHub`. The News block is registered from here only when the page builder's registry does not already hold it.
+
+**Why.** Each class was read before it moved. Those left behind call classes the site shares with other code (`ProtectEntry`, `DepartmentHubResolver`, `AugmentedEntryIds`, `TagParam`, `WhitespaceDelimitedWordMetrics`), or need packages the add-on would have to start requiring (`spatie/laravel-pdf`, `spatie/browsershot`). `aether-page-builder` 0.1.0 registers `uamsweb_block_news` with its own fieldset, and its registry refuses a second fieldset for a handle, so registering it unconditionally would fail at boot.
+
+**Rejected.** Moving every candidate in one change, which would copy shared site classes into the add-on. Registering the block unconditionally, which breaks boot against the page builder as released.
+
+**Companion.** `UAMS-Web/aether-posts#5`, `UAMS-Web/uams-statamic#1608`.
+
