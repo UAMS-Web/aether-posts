@@ -20,9 +20,9 @@ use Statamic\Fields\Blueprint;
  * `excludeIds`, while delegating the actual cross-site, category-filtered,
  * date-sorted query to the same UAMS-Web/uams-statamic-archive#76 core the news block uses.
  *
- * Dedup is page-wide and earlier-section-wins: the first section to surface a
+ * Deduplication is page-wide and earlier-section-wins: the first section to surface a
  * post keeps it; every later section excludes it. The service is pure (no
- * Antlers), so its dedup contract is unit-tested directly.
+ * Antlers), so its deduplication contract is unit-tested directly.
  */
 class NewsSpringboardService
 {
@@ -148,12 +148,12 @@ class NewsSpringboardService
      * `axis=type`, `scope={the site's org}`, `zones=department` configuration of the
      * shared core.
      *
-     * Dedup is **offset**, not accumulator: a type section skips the first K posts of
+     * Deduplication is **offset**, not accumulator: a type section skips the first K posts of
      * its type (K = that type's count in the lead) and takes the next N. Because the
      * lead and each type query share the identical (sticky, date-desc) order over the
      * same org-filtered set, those first K are exactly the type's lead posts — so a
      * lead post never repeats in its type section (the correctness the UAMS-Web/uams-statamic-archive#1609 review
-     * pinned as distinct from the category-magazine's cross-section accumulator dedup).
+     * pinned as distinct from the category-magazine's cross-section accumulator deduplication).
      *
      * A section with fewer than the threshold posts is dropped, so a thin department
      * shows only the sections that have content — degrading to a lead-only, or empty,

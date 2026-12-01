@@ -195,7 +195,7 @@ class ReverseEntryReferenceResolver
         // Drop handles with no live collection before querying. `whereStatus()`
         // below asks Statamic to apply per-collection status logic, which
         // dereferences each queried collection (`$collection->handle()`) and
-        // fatals ("Call to a member function handle() on null") on a handle that
+        // fails with a fatal error ("Call to a member function handle() on null") on a handle that
         // resolves to null. Every real source collection exists in production, but
         // a configured source can be absent in a minimal/isolated Stache (e.g. the
         // people-merge tests provision only `people`) — and a collection that does

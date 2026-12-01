@@ -10,22 +10,55 @@
 # `phpcs` and `phpversion` are the tool and the PHP function the same ci-reusable.yml names (the phpcs job and
 # its inputs, the coverage steps), and `strtolower` is the PHP function inside the Pest mutator name
 # `UnwrapStrtolower` that the pcov-setup skill quotes (UAMS-Web/uams-claude-skills#839).
+# This repository's own words, each a name that cannot be reworded (american-english-prose, first category):
+# - Vendor, package and GitHub owner names in `composer.json`, workflows and prose: `browsershot`, `cweagans`,
+#   `flysystem`, `mitydigital`, `pestphp`, `shivammathur`, `sitemapamic`, `spatie`, `vitest`, and the tools `paratest`
+#   and `testbench` (the Orchestra Testbench package the integration tests boot).
+# - Statamic vocabulary with no other spelling: `fieldsets`, `fieldtypes` and `stache` (the Stache is Statamic's content cache).
+# - This add-on's own handles and identifiers: `uamsweb` prefixes the fieldsets and blocks it ships (`uamsweb_post_curation`),
+#   `uamswp` is the organization's product name, `computeds` is in the class name `PostsReverseReferenceComputedsRegistrar`,
+#   `narrowings` in `scanForAssertNarrowings`, and `ungated` in `ungatedJobs`.
+# - PHP names: `uniqid` and `nullsafe` (a function and a syntax name), and the parser token names `encapsed` and `vararg`
+#   that `scripts/check-parallel-safe-tests.php` lists.
 ampcode
+browsershot
 cntrl
+computeds
+cweagans
+encapsed
+fieldsets
+fieldtypes
+flysystem
 frontmatter
 Larastan
 laravel
 Livewire
+mitydigital
 multisite
+narrowings
+nullsafe
 Packagist
+paratest
 PCOV
+pestphp
 phpcs
 phpstan
 phpunit
 phpversion
+shivammathur
+sitemapamic
+spatie
 sprintf
+stache
 Statamic
 strtolower
+testbench
 UAMS
+uamsweb
+uamswp
+ungated
+uniqid
+vararg
+vitest
 wcag
 worktrees
