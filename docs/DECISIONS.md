@@ -89,7 +89,7 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 ## 2026-12-01: The asset credit pipeline layer moves to `aether-shared`, then the news release asset classes move here (UAMS-Web/aether-posts#30)
 
-**Decision.** The credit pipeline layer (`ProvidesComputedCreditText`, `ComputesAssetCreditText`, the IPTC digital source values trait, `AugmentedAssetHook` and `GenericAugmentedAssetWithCredit`) moves to `UAMS-Web/aether-shared` first. The news release `AugmentedAsset`, `ComputesNewsReleaseUsage` and `NewsReleaseUsageResolver` then move to this add-on, which registers them for the `news_releases` container.
+**Decision.** The credit pipeline layer (`ProvidesComputedCreditText`, `ComputesAssetCreditText`, the digital source values trait, `AugmentedAssetHook` and `GenericAugmentedAssetWithCredit`) moves to `UAMS-Web/aether-shared` first. The news release `AugmentedAsset`, `ComputesNewsReleaseUsage` and `NewsReleaseUsageResolver` then move to this add-on, which registers them for the `news_releases` container.
 
 **Why.** The news release class must be credit-aware or the site's fallback replaces it, and that layer is shared with the logo asset classes, so it needs one owner both consumers require. With it in the shared package, the add-on is complete on install.
 
