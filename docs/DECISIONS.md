@@ -46,3 +46,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 **Companion.** `UAMS-Web/aether-posts#5`, `UAMS-Web/uams-statamic#1608`.
 
+
+## 2026-12-01: The news section classes move first, with the one helper only they use (UAMS-Web/aether-posts#7)
+
+**Decision.** `NewsSectionGrid`, the `news_home` and `news_springboard` tags and `AugmentedEntryIds` move into the add-on, with the tests that pin them, under the `UAMSWebAetherPosts` namespace and with handles unchanged. The rule for the rest of the list on that ticket: a helper that only moving classes call moves with them; a helper the site shares with unrelated code is a decision of its own and is recorded here before it moves. `TagParam`, `DepartmentHubResolver`, `WhitespaceDelimitedWordMetrics`, `ProtectEntry`, `SyncEntryPublishedStatus`, `SitemapInclusionComputedsRegistrar` and the PDF packages stay undecided, and their classes stay in the site until each has an entry.
+
+**Why.** `AugmentedEntryIds` is called by `NewsSectionGrid` and by the `uams_news` and `news_archive` tags and by no other class in the site, so it follows its callers. `NewsSectionGrid`, `news_home` and `news_springboard` call only that helper and `NewsSpringboardService`, which already lives here, so nothing shared is copied.
+
+**Rejected.** Copying `TagParam` now to free `uams_news` and `news_archive`: eleven site classes call it, so a copy would drift from the original with no owner. Moving the whole list in one change, which would settle those shared classes without a decision.
+
+**Companion.** `UAMS-Web/aether-posts#7`, `UAMS-Web/aether-posts#5`.
