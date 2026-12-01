@@ -121,7 +121,7 @@ class NewsSyndicationQueryService
      * @param  int  $offset  Number of entries to skip (a value <= 0 means no offset).
      * @param  bool  $requireFeaturedImage  Keep only posts that would render a cover image (see {@see rendersFeaturedImage()}).
      * @param  string  $format  The block layout (e.g. `side`), so the filter mirrors that layout's cover-image render guard.
-     * @param  array<int, string>  $excludeIds  Post entry ids to exclude — the news-magazine springboard threads its accumulator of already-surfaced ids here for page-wide, earlier-section-wins cross-section dedup (UAMS-Web/uams-statamic-archive#1158). Empty in the single-block path.
+     * @param  array<int, string>  $excludeIds  Post entry ids to exclude — the news-magazine springboard threads its accumulator of already-surfaced ids here for page-wide, earlier-section-wins cross-section deduplication (UAMS-Web/uams-statamic-archive#1158). Empty in the single-block path.
      * @return Collection<int, Entry> The matched entries.
      */
     public function query(
@@ -291,7 +291,7 @@ class NewsSyndicationQueryService
      *
      * The lead is the top band of a news-magazine page; its ids seed the
      * section accumulator so a post surfaced in the lead never repeats in a
-     * section below (page-wide, earlier-wins dedup — {@see NewsSpringboardService}).
+     * section below (page-wide, earlier-wins deduplication — {@see NewsSpringboardService}).
      *
      * @param  array<int, string>  $siteHandles  Concrete site handles (see {@see resolveSiteHandles()}).
      * @param  array<int, string>  $categoryIds  Selected `post_categories` ids (descendant-expanded); empty applies no filter.
@@ -350,8 +350,8 @@ class NewsSyndicationQueryService
      * The $offset is that type's count in the hub lead — since the lead and this
      * query share the identical (sticky, date-desc) order over the same
      * org-filtered set, skipping the type's lead count yields exactly the posts of
-     * that type not already shown in the lead (offset dedup — distinct from the
-     * cross-category accumulator dedup of {@see NewsSpringboardService::resolveMagazine()}).
+     * that type not already shown in the lead (offset deduplication — distinct from the
+     * cross-category accumulator deduplication of {@see NewsSpringboardService::resolveMagazine()}).
      *
      * @param  array<int, string>  $siteHandles  Concrete site handles.
      * @param  array<int, string>  $organizationIds  `related_organizations` ids to match; empty applies no org filter.
