@@ -56,3 +56,43 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Copying `TagParam` now to free `uams_news` and `news_archive`: eleven site classes call it, so a copy would drift from the original with no owner. Moving the whole list in one change, which would settle those shared classes without a decision.
 
 **Companion.** `UAMS-Web/aether-posts#7`, `UAMS-Web/aether-posts#5`.
+
+## 2026-12-01: The tag parameter and word metrics helpers move to `aether-shared` (UAMS-Web/aether-posts#27)
+
+**Decision.** `TagParam` and `WhitespaceDelimitedWordMetrics` move out of the site into `UAMS-Web/aether-shared`, which the site and `aether-posts` both require. The posts classes that call them (`uams_news`, `news_archive`, the reading-metrics service and its registrar) move to this add-on once that package carries them.
+
+**Why.** Both are pure helpers with callers outside the posts classes: `TagParam` has eight non-posts callers in the site and `WhitespaceDelimitedWordMetrics` is used by two modifiers. `aether-shared` exists for utilities more than one add-on uses, so one owner serves every caller and each changes a `use` line.
+
+**Rejected.** Copying them into this add-on, which leaves two copies kept identical by hand. Reaching them through a contract in the site, which adds an interface for a 64-line static helper and a fake in every test.
+
+**Companion.** `UAMS-Web/aether-posts#27`, `UAMS-Web/aether-shared#25`, `UAMS-Web/aether-posts#7`.
+
+## 2026-12-01: The department hub tags reach the organization through contracts in `aether-shared` (UAMS-Web/aether-posts#28)
+
+**Decision.** Two small contracts live in `UAMS-Web/aether-shared`: one returns the `organizations` entry a site's hub maps to, the other, optional, returns the hub's people. `aether-people` binds them to its existing `DepartmentHubResolver` and `DepartmentHubPeopleRoster`. The `news_archive` and `department_hub` tags move to this add-on, and the hub's people zone is empty when the optional contract is not bound.
+
+**Why.** The hub is a departmental news page: its lead, sections and archive are news built by `NewsSpringboardService`, which is already here. Only the organization identity and the people zone belong to the people add-on, and each is a lookup. Contracts in the shared package let `aether-posts` use them without requiring `aether-people`.
+
+**Rejected.** Requiring `aether-people` from this add-on, which makes the posts add-on depend on the whole people add-on for one lookup. Leaving the tags in the site, which keeps a news feature out of the news add-on.
+
+**Companion.** `UAMS-Web/aether-posts#28`, `UAMS-Web/aether-shared#26`, `UAMS-Web/aether-people#213`, `UAMS-Web/aether-posts#7`.
+
+## 2026-12-01: The news release PDF feature moves into this add-on with the Spatie packages required (UAMS-Web/aether-posts#29)
+
+**Decision.** `NewsReleasePdfGenerator`, its two listeners and the PDF template move into `aether-posts`, which requires `spatie/laravel-pdf` and `spatie/browsershot`. A missing Node or Chrome runtime must produce a visible failure, not a silent absence of PDFs.
+
+**Why.** The add-on already ships the `news_release` blueprint and the page that links `news_release_pdf`, so installing it without the generator leaves the display half of a feature. A site that publishes no news releases pays only two idle packages; the runtime is needed only where a release is saved.
+
+**Rejected.** Leaving it in the site, which keeps the display half here and the generator elsewhere. A separate opt-in add-on, which splits one feature across two repositories and needs a new repository. Suggesting the packages and guarding registration, which makes a silent no-op.
+
+**Companion.** `UAMS-Web/aether-posts#29`, `UAMS-Web/aether-posts#7`.
+
+## 2026-12-01: The asset credit pipeline layer moves to `aether-shared`, then the news release asset classes move here (UAMS-Web/aether-posts#30)
+
+**Decision.** The credit pipeline layer (`ProvidesComputedCreditText`, `ComputesAssetCreditText`, the IPTC digital source values trait, `AugmentedAssetHook` and `GenericAugmentedAssetWithCredit`) moves to `UAMS-Web/aether-shared` first. The news release `AugmentedAsset`, `ComputesNewsReleaseUsage` and `NewsReleaseUsageResolver` then move to this add-on, which registers them for the `news_releases` container.
+
+**Why.** The news release class must be credit-aware or the site's fallback replaces it, and that layer is shared with the logo asset classes, so it needs one owner both consumers require. With it in the shared package, the add-on is complete on install.
+
+**Rejected.** Leaving the classes in the site, which keeps the posts-domain usage logic outside the posts add-on. Moving only the usage trait and resolver, which leaves the site wiring a feature the add-on only half ships.
+
+**Companion.** `UAMS-Web/aether-posts#30`, `UAMS-Web/aether-shared#27`, `UAMS-Web/aether-posts#7`.
