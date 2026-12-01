@@ -49,6 +49,23 @@ it('adds its views as a lookup location for the posts templates', function (): v
         ->and(View::exists('post_tags.show'))->toBeTrue();
 });
 
+it('ships the news fallback image partial the News block calls', function (): void {
+    // Expect the partial to resolve from this add-on's views, and the block to call it by that name
+    $block = file_get_contents(__DIR__.'/../../resources/views/page_builder/_uamsweb_block_news.antlers.html');
+
+    expect(View::exists('page_builder.components._news_fallback_image'))->toBeTrue()
+        ->and(substr_count((string) $block, '{{ partial:page_builder/components/news_fallback_image }}'))->toBe(2);
+});
+
+it('renders the news fallback image for a news item with no cover image', function (): void {
+    // Render the partial file the block calls, with no copy from the page builder in play
+    $html = view('page_builder.components._news_fallback_image')->render();
+
+    expect($html)->toContain('news-item-fallback-image')
+        ->and($html)->toContain('viewBox="0 0 560 315"')
+        ->and($html)->toContain('aria-hidden="true"');
+});
+
 it('registers the News block with the page builder when the page builder does not hold it', function (): void {
     // Register on an empty registry
     $registry = new BlockRegistry;
