@@ -30,6 +30,13 @@ updates:
     target-branch: main
     schedule:
       interval: weekly
+    # A hold, not a policy (2026-12-02): `statamic/cms` stops at 6.43.x until the Statamic Forms 2.0
+    # questions are settled. Updates through 6.43.x still arrive. Remove this entry to resume 6.44+
+    # updates. A dependency under `ignore` also leaves the group below, so a 6.43.x update of
+    # `statamic/cms` arrives outside it while the entry stands.
+    ignore:
+      - dependency-name: "statamic/cms"
+        versions: [">= 6.44.0"]
     groups:
       composer-minor-and-patch:
         update-types:
