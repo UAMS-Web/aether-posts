@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWebAetherPosts\Tests;
 
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Statamic\Testing\AddonTestCase;
 use UAMSWebAetherPosts\ServiceProvider;
@@ -20,6 +21,44 @@ abstract class TestCase extends AddonTestCase
      * @var string Class name of this add-on's service provider.
      */
     protected string $addonServiceProvider = ServiceProvider::class;
+
+    /**
+     * Collection files the Stache finds when the application boots, by handle.
+     *
+     * A route the add-on registers from a collection exists only if the collection does when the
+     * add-on boots, which is before a test body runs. A test that needs one sets it in `beforeAll()`
+     * and clears it in `afterAll()`; the state is per process, so a parallel worker never sees
+     * another worker's.
+     *
+     * @var array<string, string> The collection file contents, keyed by collection handle.
+     */
+    public static array $bootCollections = [];
+
+    /**
+     * The Stache stores whose files live under the test's own directory, with their sub-paths.
+     * Entries sit beside their collections, as in a host's content directory.
+     *
+     * @var array<string, string>
+     */
+    private const array STACHE_STORE_DIRECTORIES = [
+        'collections' => 'collections',
+        'entries' => 'collections',
+        'taxonomies' => 'taxonomies',
+        'terms' => 'taxonomies',
+        'navigation' => 'navigation',
+        'globals' => 'globals',
+        'global-variables' => 'globals',
+        'asset-containers' => 'assets',
+        'nav-trees' => 'structures/navigation',
+        'collection-trees' => 'structures/collections',
+        'form-submissions' => 'submissions',
+        'users' => 'users',
+    ];
+
+    /**
+     * The directory this test's Stache files live in, removed when the test ends.
+     */
+    private string $stacheDirectory = '';
 
     /**
      * Give each parallel worker its own license-check cache, after Statamic's
@@ -44,11 +83,36 @@ abstract class TestCase extends AddonTestCase
         // Let Statamic's test case configure the environment first
         parent::getEnvironmentSetUp($app);
 
+        // Keep the Stache's files in a directory of this test's own, so a test that saves content
+        // writes nowhere else and no parallel worker reads or deletes another's
+        $this->stacheDirectory = sys_get_temp_dir().'/aether-posts-stache-'.uniqid('', true);
+        foreach (self::STACHE_STORE_DIRECTORIES as $store => $path) {
+            $app['config']->set("statamic.stache.stores.{$store}.directory", "{$this->stacheDirectory}/{$path}");
+        }
+
+        // Give the Stache the collections this process's tests ask for at boot
+        mkdir("{$this->stacheDirectory}/collections", recursive: true);
+        foreach (self::$bootCollections as $handle => $contents) {
+            file_put_contents("{$this->stacheDirectory}/collections/{$handle}.yaml", $contents);
+        }
+
         // Point the license-check cache at this worker's directory, if any
         $path = self::outpostCachePath($_SERVER['TEST_TOKEN'] ?? null);
         if ($path !== null) {
             $app['config']->set('cache.stores.outpost.path', $path);
         }
+    }
+
+    /**
+     * Remove the Stache directory this test created.
+     */
+    #[\Override]
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+
+        // The files are throwaway: remove them with the test
+        (new Filesystem)->deleteDirectory($this->stacheDirectory);
     }
 
     /**
