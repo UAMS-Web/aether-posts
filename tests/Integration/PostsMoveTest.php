@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\View;
 use Statamic\Facades\Blueprint;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
+use UAMSWeb\Aether\PageBuilder\DefaultRegistrations;
 use UAMSWebAetherPosts\ServiceProvider;
 
 /**
@@ -59,7 +60,7 @@ it('ships the news fallback image partial the News block calls', function (): vo
 
 it('renders the news fallback image for a news item with no cover image', function (): void {
     // Render the partial file the block calls, with no copy from the page builder in play
-    $html = view('page_builder.components._news_fallback_image')->render();
+    $html = View::first(['page_builder.components._news_fallback_image'])->render();
 
     expect($html)->toContain('news-item-fallback-image')
         ->and($html)->toContain('viewBox="0 0 560 315"')
@@ -85,4 +86,18 @@ it('leaves the News block alone when the page builder already registered it', fu
 
     // Expect the handle held once
     expect($registry->handles(BlockRegistry::BLOCK))->toBe([ServiceProvider::NEWS_BLOCK]);
+});
+
+it('serves the News block from this add-on against the installed page builder', function (): void {
+    // Fill a registry with the installed page builder's own blocks, then register from this add-on
+    $registry = new BlockRegistry;
+    DefaultRegistrations::register($registry);
+    app(ServiceProvider::class, ['app' => app()])->registerNewsBlock($registry);
+
+    // Expect the page builder to leave the block free, so this add-on's fieldset serves it once
+    $grouped = json_encode($registry->grouped(BlockRegistry::BLOCK), JSON_THROW_ON_ERROR);
+
+    expect(array_count_values($registry->handles(BlockRegistry::BLOCK))[ServiceProvider::NEWS_BLOCK] ?? 0)->toBe(1)
+        ->and($grouped)->toContain('aether-posts::'.ServiceProvider::NEWS_BLOCK)
+        ->and($grouped)->not->toContain('aether-page-builder::'.ServiceProvider::NEWS_BLOCK);
 });
