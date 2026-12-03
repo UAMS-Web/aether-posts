@@ -14,7 +14,14 @@
         }
     ],
     "dictionaries": ["project-words"],
-    "overrides": [],
+    "overrides": [
+        {
+            // IPTC is the standards body's name, and `ComputesAssetIptcDigitalSourceValues` is a trait name
+            // `aether-shared` owns, so neither can be reworded; no other file needs the word.
+            "filename": "**/src/Support/Statamic/Assets/NewsReleases/AugmentedAsset.php",
+            "words": ["iptc"]
+        }
+    ],
     // scripts/spell.mjs reads files with --dot so .github/ and .githooks/ are checked, which also makes
     // every other dot-path reachable. Each exclusion below is deliberate.
     // .claude/, .agents/ and .cursor/ hold the files the sync writes: their spelling is checked at
