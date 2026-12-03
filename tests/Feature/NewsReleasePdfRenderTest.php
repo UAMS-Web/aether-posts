@@ -114,7 +114,7 @@ final class NewsReleasePdfRenderTest extends TestCase
         );
 
         // The Control Panel toast is the failure toast
-        $toasts = array_map(static fn ($toast): array => $toast->toArray(), Toast::all());
+        $toasts = array_map(static fn (\Statamic\CP\Toasts\Toast $toast): array => $toast->toArray(), Toast::all());
         $this->assertSame(NewsReleasePdfGenerator::FAILURE_TOAST, $toasts[0]['message'] ?? null);
         $this->assertSame('error', $toasts[0]['type'] ?? null);
 
