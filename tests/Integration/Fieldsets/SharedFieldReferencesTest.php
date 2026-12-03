@@ -78,6 +78,7 @@ it('resolves the add-on fieldset references to the shared field with its handle 
 })->with([
     'subject matter about' => ['uamsweb_post_subject_matter', 'about', 'entries'],
     'subject matter mentions' => ['uamsweb_post_subject_matter', 'mentions', 'entries'],
+    'post settings toggle' => ['uamsweb_post_settings', 'hide_creator_query', 'true_false'],
 ]);
 
 it('imports the whole audio segment fieldset from aether-shared', function (): void {

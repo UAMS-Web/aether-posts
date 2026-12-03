@@ -38,7 +38,7 @@ it('serves hide_creator_query from the add-on fieldset with its handle and setti
     // Expect it defined as the site defined it
     expect($entries[0])->toBe([
         'handle' => 'hide_creator_query',
-        'field' => 'uamsweb_common.true_false',
+        'field' => 'aether-shared::uamsweb_common.true_false',
         'config' => [
             'display' => 'Hide Creator Information',
             'validate' => ['required'],
