@@ -59,6 +59,8 @@
     ],
     "require": {
         "php": "^8.4",
+        "spatie/browsershot": "^5.5",
+        "spatie/laravel-pdf": "^2.14",
         "statamic/cms": "^6.35",
         "uams-web/aether-page-builder": ">=0.1 <1.0"
     },
