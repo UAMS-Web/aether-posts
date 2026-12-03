@@ -9,6 +9,7 @@ The add-on ships the three collections' blueprints (`post`, `news_release`, `aud
 - PHP 8.4 or later
 - Statamic 6.35 or later
 - [`uams-web/aether-page-builder`](https://github.com/UAMS-Web/aether-page-builder), which the add-on requires so the News block and the Bard sets in the post blueprints resolve
+- [`uams-web/aether-shared`](https://github.com/UAMS-Web/aether-shared) 0.4 or later, which holds the contracts the `department_hub` and `news_archive` tags read through and the helpers the news tags use
 
 ## Installation
 

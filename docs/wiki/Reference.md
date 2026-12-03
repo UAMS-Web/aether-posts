@@ -1,6 +1,20 @@
-Written against v0.1.0.
+Written against v0.3.0.
 
 What the add-on provides. It has no settings of its own: `config/aether-posts.php` holds no keys, and publishing it with `php artisan vendor:publish --tag=aether-posts-config` only places the file in the host.
+
+The add-on requires [`uams-web/aether-shared`](https://github.com/UAMS-Web/aether-shared) 0.4 or later, which holds the contracts the department hub tags read through and the helpers the news tags use.
+
+- [Blueprints](#blueprints)
+- [Fieldsets](#fieldsets)
+- [Query scopes](#query-scopes)
+- [Tags](#tags)
+- [The posts feed](#the-posts-feed)
+- [Computed fields](#computed-fields)
+- [News release PDFs](#news-release-pdfs)
+- [News release assets](#news-release-assets)
+- [News block](#news-block)
+- [Templates](#templates)
+- [Example](#example)
 
 ## Blueprints
 
@@ -16,7 +30,9 @@ A host's own `resources/blueprints/vendor/collections/<collection>/` still wins 
 
 ## Fieldsets
 
-`uamsweb_post_curation`, `uamsweb_post_subject_matter` and `uamsweb_block_news`. The blueprints also import the host's shared fieldsets by bare handle (`uamsweb_common`, `uamsweb_post_settings`, `uamsweb_post_behavior` and others), so the host keeps those.
+`uamsweb_post_curation`, `uamsweb_post_subject_matter`, `uamsweb_post_settings` and `uamsweb_block_news`. The blueprints also import the host's shared fieldsets by bare handle (`uamsweb_common`, `uamsweb_post_behavior` and others), so the host keeps those.
+
+`uamsweb_post_settings` carries the `hide_creator_query` toggle (Hide Creator Information), which the News block reuses. Since v0.2.0.
 
 ## Query scopes
 
@@ -28,17 +44,130 @@ A host's own `resources/blueprints/vendor/collections/<collection>/` still wins 
 | `posts_in_post_tag_by_slug` | `tag_slug` | Posts with the tag of that slug on the current site. A blank slug adds no filter; an unknown slug lists none. |
 | `top_level_post_categories` | none | Categories with no parent, for a browse-all index. |
 
-## Tag
+## Tags
 
-`{{ posts_category_link_url }}` returns the archive URL of the category a navigation item selected, read from the `:handle` parameter or from the `category` value in the current context. It returns an empty string for an item with no category, so the caller can fall back to the item's own URL.
+| Tag | Since | Purpose |
+| --- | --- | --- |
+| [`posts_category_link_url`](#posts_category_link_url) | v0.1.0 | The archive URL of a navigation item's category. |
+| [`news_home`](#news_home) | v0.2.0 | The newsroom home: a lead band and category sections. |
+| [`news_springboard`](#news_springboard) | v0.2.0 | Category sections from a springboard entry's grid. |
+| [`uams_news`](#uams_news) | v0.3.0 | The posts behind the News block. |
+| [`news_archive`](#news_archive) | v0.3.0 | The paginated, filterable news archive. |
+| [`department_hub`](#department_hub) | v0.3.0 | A department's news hub: lead, type sections and leadership. |
 
-## Computed field
+### posts_category_link_url
 
-Each post exposes the posts that name it in their `related_posts` override, derived when the entry is read. The editor of one post sets `related_posts`; the other post gains the reverse link without being edited.
+`{{ posts_category_link_url }}` returns the archive URL of the category a navigation item selected, read from the `:handle` parameter or from the `category` value in the current context. It returns an empty string for an item with no category, so the caller can hide the link.
+
+### news_home
+
+`{{ news_home }}` backs the newsroom home template. It reads the home entry's `sections` grid and `lead_count` and returns the `lead` posts, the resolved `sections` (each with its `posts` and an archive link) and a `no_results` flag. A post shown in the lead is not repeated in a section, and an earlier section wins over a later one.
+
+```antlers
+{{ news_home }}
+  {{ if no_results }} ... {{ else }}
+    {{ lead }} ... {{ /lead }}
+    {{ sections }} <h2>{{ heading }}</h2> {{ posts }} ... {{ /posts }} {{ /sections }}
+  {{ /if }}
+{{ /news_home }}
+```
+
+### news_springboard
+
+`{{ news_springboard }}` reads the springboard entry's `sections` grid, each row a category slot with a heading, a `post_categories` category and an item count. It returns the resolved `sections` and a `no_results` flag, with no post repeated across sections.
+
+### uams_news
+
+`{{ uams_news }}` queries the `posts` collection for the News block, across the selected source sites (`news`, the current site, or both), filtered by category and paged by count and offset. The `full` format resolves a single entry by article id instead.
+
+| Parameter | Effect |
+| --- | --- |
+| `format` | The block's format; `full` resolves one entry. |
+| `source_sites` | The sites to read from. |
+| `category` | Limits the posts to one category. |
+| `count`, `offset` | Page size and the number of posts to skip. |
+| `article_id` | The entry to resolve in the `full` format. |
+| `as` | The alias the entries are returned under. |
+
+It also returns `no_results`, `total_results`, and `category_name` and `category_url` for the "View the Full List" link.
+
+### news_archive
+
+`{{ news_archive }}` is the paginated listing that every hub "More" link resolves to: published posts, sticky first and then newest, filterable by organization, by type (`post`, `audio`, `video` or `news_release`) and by source (newsroom, local or both).
+
+Each filter is read from the query string first (`?type=video&source=newsroom&page=2`), and a tag parameter of the same name forces a value. The `organization` and `per_page` parameters are tag parameters too.
+
+The organization defaults to the current site's department organization, read through the `DepartmentHubOrganizationLookup` contract from `aether-shared`. A site with no organization, or a host that binds no lookup, gets an unscoped newsroom listing rather than an empty page.
+
+```antlers
+{{ news_archive as="posts" }}
+  {{ if no_results }} ... {{ else }}
+    {{ posts }} ... {{ /posts }}
+    {{ if paginate:total_pages > 1 }} ... {{ paginate:prev_page }} ... {{ /if }}
+  {{ /if }}
+{{ /news_archive }}
+```
+
+### department_hub
+
+`{{ department_hub }}` backs the departmental news hub. It reads the current site's department organization through the `DepartmentHubOrganizationLookup` contract and, for a hub site, returns the organization's posts with the leadership of the department.
+
+| Value | Meaning |
+| --- | --- |
+| `is_hub` | True when the site has a department organization. |
+| `organization` | The organization entry, for a hub site. |
+| `lead` | The lead posts, sticky first. |
+| `sections` | One section per post type, each with `type`, `heading` and `posts`, offset past the lead. |
+| `leadership` | The people who hold a mapped leadership role, read through `DepartmentHubPeopleLookup::resolveLeadership()`. |
+| `has_people` | True when `leadership` is not empty. |
+| `no_results` | True when the lead and every section are empty. |
+
+The lead count is the `lead_count` parameter, else the hub entry's `lead_count` field, else 5; a value below 1 or a non-number falls back to 5.
+
+**A host with no lookups bound.** A host that binds no organization lookup has no hub sites: `is_hub` is false and the template shows its base listing. A host that binds an organization lookup but no people lookup renders the hub with no leadership zone. Neither case raises an error. `aether-people` provides both lookups.
+
+```antlers
+{{ department_hub }}
+  {{ if is_hub }}
+    {{ lead }} ... {{ /lead }}
+    {{ sections }} <h2>{{ heading }}</h2> {{ posts }} ... {{ /posts }} {{ /sections }}
+    {{ if has_people }}{{ leadership }} ... {{ /leadership }}{{ /if }}
+  {{ else }}
+    ...
+  {{ /if }}
+{{ /department_hub }}
+```
+
+## The posts feed
+
+Since v0.2.0. Each site that the `posts` collection is enabled on serves `{site}/feed.xml`: the 10 most recent published posts, newest first, each with its excerpt rather than its full content. Draft and scheduled posts are left out, and so are private and password-protected posts, because their linked pages would 404 or ask for a password. Nothing is registered in a host that has no `posts` collection.
+
+## Computed fields
+
+- **Reverse references.** Each post exposes the posts that name it in their `related_posts` override, derived when the entry is read. The editor of one post sets `related_posts`; the other post gains the reverse link without being edited.
+- **Reading metrics.** Since v0.3.0. Each post exposes `word_count` and `reading_time`, derived when the entry is read.
+
+## News release PDFs
+
+Since v0.2.0. Saving a published `news_release` entry makes its PDF; removing the entry from public view, or deleting it, removes the PDF. The file is stored in the `news_releases` asset container as `{date}_{slug}.pdf`, and the entry's `news_release_pdf` field points at it.
+
+| Needs | Why |
+| --- | --- |
+| An asset container with the handle `news_releases` | Where the PDFs are written. Its asset blueprint has a `news_release_entry` field holding the owning entry's id. |
+| Node and Chrome on the server that saves releases | Browsershot drives headless Chrome through Node. See [Browsershot's requirements](https://spatie.be/docs/browsershot/v5/requirements). |
+| `laravel-pdf.browsershot.node_binary` and `chrome_path` | The config keys that point at Node and Chrome when they are not on the default path. |
+
+When the PDF cannot be made, the release still saves, the error is written to the application log as `NewsReleasePdfGenerator: failed to generate or store PDF`, and the Control Panel shows an error toast. See [Troubleshooting](Troubleshooting.md#a-news-release-saves-but-its-pdf-could-not-be-generated).
+
+The PDF template is `resources/views/pdf/news_release.antlers.html`. Like the other templates, it yields to a copy at the same path in the host's `resources/views`.
+
+## News release assets
+
+Since v0.3.0. Assets in the `news_releases` container expose the `in_use` and `used_by` values: the post the file belongs to, read from the asset's `news_release_entry` link, and whether that post still exists and is published.
 
 ## News block
 
-The add-on registers the `uamsweb_block_news` page builder block, with its fieldset and view, only when `aether-page-builder` has not registered that handle already. `aether-page-builder` 0.1.0 still registers it, and the add-on takes over when a page builder release drops its copy.
+The add-on registers the `uamsweb_block_news` page builder block, with its fieldset and view, only when `aether-page-builder` has not registered that handle already. `aether-page-builder` 0.2 and later no longer register it, so the add-on registers it there, and it requires that release or later.
 
 ## Templates
 
@@ -48,6 +177,7 @@ Added after the host's views, so a copy of one in the host's `resources/views` w
 - `post_categories`: `show`.
 - `post_tags`: `show`.
 - `page_builder`: `_uamsweb_block_news`.
+- `pdf`: `news_release`.
 
 ## Example
 

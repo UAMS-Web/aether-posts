@@ -13,11 +13,11 @@ This wiki holds the documentation: a walkthrough, a task guide, the reference an
 
 ## Troubleshooting
 
-- [Troubleshooting](Troubleshooting.md): a collection that lists its blueprints fails, and a template change that has no effect.
+- [Troubleshooting](Troubleshooting.md): a collection that lists its blueprints fails, a template change that has no effect, and a news release whose PDF could not be generated.
 
 ## Reference
 
-- [Reference](Reference.md): the blueprints, scopes, tag, computed field, News block and templates the add-on provides.
+- [Reference](Reference.md): the blueprints, scopes, tags, feed, computed fields, news release PDFs, News block and templates the add-on provides.
 
 ## Project
 
