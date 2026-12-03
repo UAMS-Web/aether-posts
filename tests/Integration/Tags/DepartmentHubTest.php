@@ -60,11 +60,16 @@ function departmentHubPosts(int $count): Collection
 /**
  * Bind an organization lookup that answers with the given entry and records the site it was asked
  * about.
+ *
+ * @param  ArrayObject<string, mixed>  $seen
  */
 function departmentHubOrganizationLookup(?Entry $organization, ArrayObject $seen): void
 {
     app()->instance(DepartmentHubOrganizationLookup::class, new readonly class($organization, $seen) implements DepartmentHubOrganizationLookup
     {
+        /**
+         * @param  ArrayObject<string, mixed>  $seen
+         */
         public function __construct(private ?Entry $stubbed, private ArrayObject $seen) {}
 
         public function organization(string $siteHandle): ?Entry
@@ -79,11 +84,16 @@ function departmentHubOrganizationLookup(?Entry $organization, ArrayObject $seen
 /**
  * Bind a people lookup whose leadership is the given number of copies of the organization, and which
  * records that the roster method was never the one asked.
+ *
+ * @param  ArrayObject<string, mixed>  $seen
  */
 function departmentHubPeopleLookup(int $leaders, ArrayObject $seen): void
 {
     app()->instance(DepartmentHubPeopleLookup::class, new readonly class($leaders, $seen) implements DepartmentHubPeopleLookup
     {
+        /**
+         * @param  ArrayObject<string, mixed>  $seen
+         */
         public function __construct(private int $leaders, private ArrayObject $seen) {}
 
         public function resolvePeople(Entry $organization): EntryCollection
@@ -105,6 +115,8 @@ function departmentHubPeopleLookup(int $leaders, ArrayObject $seen): void
 /**
  * Bind the magazine service to a stub that records its arguments.
  *
+ * @param  ArrayObject<string, mixed>  $seen
+ * @param  Collection<int, Entry>|null  $lead
  * @param  array<int, array{type: string, heading: ?string, posts: Collection<int, Entry>}>  $sections
  */
 function departmentHubMagazine(ArrayObject $seen, ?Collection $lead = null, array $sections = []): void
@@ -113,6 +125,7 @@ function departmentHubMagazine(ArrayObject $seen, ?Collection $lead = null, arra
     {
         /**
          * @param  Collection<int, Entry>  $lead
+         * @param  ArrayObject<string, mixed>  $seen
          * @param  array<int, array{type: string, heading: ?string, posts: Collection<int, Entry>}>  $sections
          */
         public function __construct(private readonly Collection $lead, private readonly array $sections, private readonly ArrayObject $seen) {}
@@ -132,7 +145,9 @@ function departmentHubMagazine(ArrayObject $seen, ?Collection $lead = null, arra
  * Stub the organization lookup, the people lookup and the magazine, returning the record of what each
  * was asked.
  *
+ * @param  Collection<int, Entry>|null  $lead
  * @param  array<int, array{type: string, heading: ?string, posts: Collection<int, Entry>}>  $sections
+ * @return ArrayObject<string, mixed>
  */
 function departmentHubStubs(?Entry $organization, ?Collection $lead = null, array $sections = [], int $leaders = 0): ArrayObject
 {
@@ -147,8 +162,8 @@ function departmentHubStubs(?Entry $organization, ?Collection $lead = null, arra
 /**
  * Run the tag with the given parameters and context.
  *
- * @param  array<string, mixed>  $params
- * @param  array<string, mixed>  $context
+ * @param  array<array-key, mixed>  $params
+ * @param  array<array-key, mixed>  $context
  * @return array<string, mixed>
  */
 function departmentHubRun(array $params = [], array $context = []): array
