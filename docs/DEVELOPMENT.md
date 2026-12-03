@@ -79,6 +79,17 @@ php artisan test vendor/uams-web/aether-posts/tests/Feature/HostRegistersAddonTe
 
 `HostRegistersAddonTest` asserts that the host lists the add-on and registers its service provider. Add a host-bound test for each behavior only a host exercises, and run the whole directory with `php artisan test vendor/uams-web/aether-posts/tests/Feature/`. The `host-only-behavior-needs-a-host-run` rule says when a run is required, and the `host-app-tests` skill covers claiming a slot and reading results.
 
+### Running them in an existing host application
+
+A host that already carries the site's code differs from the stock host above in four ways, each measured on Windows 11 with PHP 8.4 and `statamic/cms` v6.43:
+
+- **Run each file through Pest.** `php artisan test <path>` rejected a path under `vendor/` with `There is no command "<path>"` for each of two files. `php vendor/bin/pest vendor/uams-web/aether-posts/tests/Feature/<File>.php` ran both.
+- **Mirror the whole tree, then compare.** Copy `src/`, `tests/`, `resources/` and `config/` into `vendor/uams-web/aether-posts/` (`rsync -a --delete` where it exists, `robocopy /MIR` on Windows, where `rsync` is absent) and compare file hashes before trusting a run.
+- **Require `uams-web/aether-shared` in a host whose lock predates it.** The add-on boots `AugmentedAssetHook` from that package, and a host locked to an early add-on release has no copy, so every test fails at boot with `Class "UAMSWeb\Aether\Shared\Assets\AugmentedAssetHook" not found`. `composer update uams-web/aether-shared` does nothing there (`Package ... listed for update is not locked`); `composer require "uams-web/aether-shared:>=0.3 <1.0"` installs it.
+- **A host copy of the PDF template wins.** The generator renders `resources/views/pdf/news_release.antlers.html` from the host when that file exists. Set it aside for the run, or the tests exercise the host's copy and pass or fail on its text alone. With the file set aside, breaking the add-on's copy turns `NewsReleasePdfRenderTest` red.
+
+`NewsReleasePdfRenderTest` renders the template through the add-on's generator, and covers the missing Node and Chrome case: the failure toast is queued, the error is logged, and no PDF is attached. A saved release with Node and Chrome present was run once by hand: a `news_release` entry saved as published produced `{Y-m-d}_{slug}.pdf` in the `news_releases` container, a one-page letter PDF of 34,908 bytes whose text read the release line, the title and the end marker. That run writes into the host's `public/assets/news_releases` directory, so it is not a committed test.
+
 ## Patch leakage
 
 The add-on's dev patches for `pestphp/pest-plugin-mutate` must not touch the host, so they are declared in a root-only `patches.json`, never in `extra.patches`. Composer copies a package's `extra` block into the host's `composer.lock`, and `cweagans/composer-patches` reads `extra.patches` back out of it for every package the host requires, so a host running that plugin alongside `pest-plugin-mutate` would try to apply them. The plugin has no such path for a dependency's `patches.json`, and the file is left out of the dist archive.
