@@ -20,6 +20,7 @@ use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWebAetherPosts\Http\Controllers\Feed\PostsFeedController;
 use UAMSWebAetherPosts\Listeners\GenerateNewsReleasePdf;
 use UAMSWebAetherPosts\Listeners\RemoveNewsReleasePdfOnDelete;
+use UAMSWebAetherPosts\Services\ComputedFields\Registration\PostsReadingMetricsCollectionComputedsRegistrar;
 use UAMSWebAetherPosts\Services\ComputedFields\Registration\PostsReverseReferenceComputedsRegistrar;
 
 /**
@@ -96,6 +97,9 @@ class ServiceProvider extends AddonServiceProvider
 
         // Expose the posts that name a post in their `related_posts` override
         $this->app->make(PostsReverseReferenceComputedsRegistrar::class)->register();
+
+        // Expose each post's word count and reading time
+        $this->app->make(PostsReadingMetricsCollectionComputedsRegistrar::class)->register();
 
         // Serve the posts feed at `{site}/feed.xml` on each site that carries posts
         $this->registerFeedRoutes();

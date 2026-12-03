@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Collection as SupportCollection;
+use Statamic\Entries\Entry;
 use Statamic\Facades\Addon;
+use Statamic\Facades\Collection;
 use UAMSWebAetherPosts\ServiceProvider;
+use UAMSWebAetherPosts\Tags\UamsNews;
 
 /**
  * The add-on boots inside a minimal Statamic.
@@ -22,4 +26,21 @@ it('publishes its config file under the tag the README names', function (): void
     // Expect the package config to publish to the app's config directory
     expect(array_map(realpath(...), array_keys($paths)))->toBe([realpath(__DIR__.'/../../config/aether-posts.php')])
         ->and(array_values($paths))->toBe([config_path('aether-posts.php')]);
+});
+
+it('registers the uams_news tag', function (): void {
+    // Expect Statamic to resolve the tag handle to the add-on's class
+    expect(app('statamic.tags')->get('uams_news'))->toBe(UamsNews::class);
+});
+
+it('exposes word_count and reading_time on a post', function (): void {
+    // Expect the computed keys the boot registers on the posts collection
+    $posts = Collection::make('posts');
+    $entry = new Entry;
+    $entry->collection($posts);
+
+    $keys = mustBe(SupportCollection::class, $entry->computedKeys(), 'the computed keys');
+
+    expect($keys->all())->toContain('word_count')
+        ->and($keys->all())->toContain('reading_time');
 });
