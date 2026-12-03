@@ -1,0 +1,11 @@
+title: 'UAMSWeb Post Settings'
+fields:
+  -
+    handle: hide_creator_query
+    field: uamsweb_common.true_false
+    config:
+      display: 'Hide Creator Information'
+      validate:
+        - required
+      default: false
+      replicator_preview: false
