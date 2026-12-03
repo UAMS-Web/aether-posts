@@ -3,10 +3,13 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Collection as SupportCollection;
+use Statamic\Assets\Asset;
 use Statamic\Entries\Entry;
 use Statamic\Facades\Addon;
+use Statamic\Facades\AssetContainer;
 use Statamic\Facades\Collection;
 use UAMSWebAetherPosts\ServiceProvider;
+use UAMSWebAetherPosts\Support\Statamic\Assets\NewsReleases\AugmentedAsset;
 use UAMSWebAetherPosts\Tags\UamsNews;
 
 /**
@@ -43,4 +46,13 @@ it('exposes word_count and reading_time on a post', function (): void {
 
     expect($keys->all())->toContain('word_count')
         ->and($keys->all())->toContain('reading_time');
+});
+
+it('gives a news_releases asset the add-on augmented class', function (): void {
+    $container = AssetContainer::make('news_releases');
+    $asset = new Asset;
+    $asset->container($container);
+    $asset->path('release.pdf');
+
+    expect($asset->augmented())->toBeInstanceOf(AugmentedAsset::class);
 });

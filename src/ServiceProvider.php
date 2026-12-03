@@ -17,11 +17,13 @@ use Statamic\Facades\URL;
 use Statamic\Providers\AddonServiceProvider;
 use Statamic\Sites\Site as SiteObject;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
+use UAMSWeb\Aether\Shared\Assets\AugmentedAssetHook;
 use UAMSWebAetherPosts\Http\Controllers\Feed\PostsFeedController;
 use UAMSWebAetherPosts\Listeners\GenerateNewsReleasePdf;
 use UAMSWebAetherPosts\Listeners\RemoveNewsReleasePdfOnDelete;
 use UAMSWebAetherPosts\Services\ComputedFields\Registration\PostsReadingMetricsCollectionComputedsRegistrar;
 use UAMSWebAetherPosts\Services\ComputedFields\Registration\PostsReverseReferenceComputedsRegistrar;
+use UAMSWebAetherPosts\Support\Statamic\Assets\NewsReleases\AugmentedAsset as NewsReleasesAugmentedAsset;
 
 /**
  * Service provider for the add-on.
@@ -100,6 +102,11 @@ class ServiceProvider extends AddonServiceProvider
 
         // Expose each post's word count and reading time
         $this->app->make(PostsReadingMetricsCollectionComputedsRegistrar::class)->register();
+
+        // Give the `news_releases` assets their `in_use` and `used_by` values
+        AugmentedAssetHook::registerPipelineHook(
+            AugmentedAssetHook::pipelineHook('news_releases', NewsReleasesAugmentedAsset::class)
+        );
 
         // Serve the posts feed at `{site}/feed.xml` on each site that carries posts
         $this->registerFeedRoutes();
