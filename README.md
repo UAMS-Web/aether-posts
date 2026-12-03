@@ -28,6 +28,12 @@ The add-on serves its collection blueprints from its own directories, which need
 
 The blueprints and templates import the host's own fieldsets (`uamsweb_common`, `uamsweb_post_settings`, `uamsweb_post_behavior` and others) and call the host's partials (`layout/article`, `typography/media_credit` and others) by bare name, so the host keeps them. The templates are added after the host's views, so a copy of one in the host's `resources/views` wins.
 
+### News release PDFs
+
+Saving a published `news_release` entry makes its PDF with `spatie/laravel-pdf` and `spatie/browsershot`, both required by this add-on; removing the entry from public view or deleting it removes the PDF. Browsershot drives headless Chrome through Node, so the server that saves news releases needs [Node and Chrome installed](https://spatie.be/docs/browsershot/v5/requirements). When they are missing, the entry still saves, the Control Panel shows an error toast and the application log records an error naming the cause.
+
+The host provides what the add-on writes into: an asset container with the handle `news_releases`, whose asset blueprint has a `news_release_entry` field (the owning entry's id), and the `news_release_pdf` assets field on the `news_release` blueprint that this add-on ships. The PDF template is `resources/views/pdf/news_release.antlers.html`; like the other templates, it yields to a copy at the same path in the host's `resources/views`, and it calls the host's modifiers and partials.
+
 ## Development
 
 [The development guide](docs/DEVELOPMENT.md) covers running the add-on inside a host application, and [the submission checklist](docs/SUBMISSION.md) covers the Packagist and Marketplace steps. The gate is `composer ci`.

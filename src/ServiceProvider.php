@@ -8,6 +8,8 @@ use Illuminate\Support\Collection as IlluminateCollection;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Statamic\Entries\Collection as EntriesCollection;
+use Statamic\Events\EntryDeleted;
+use Statamic\Events\EntrySaved;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Site;
@@ -16,6 +18,8 @@ use Statamic\Providers\AddonServiceProvider;
 use Statamic\Sites\Site as SiteObject;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWebAetherPosts\Http\Controllers\Feed\PostsFeedController;
+use UAMSWebAetherPosts\Listeners\GenerateNewsReleasePdf;
+use UAMSWebAetherPosts\Listeners\RemoveNewsReleasePdfOnDelete;
 use UAMSWebAetherPosts\Services\ComputedFields\Registration\PostsReverseReferenceComputedsRegistrar;
 
 /**
@@ -57,6 +61,20 @@ class ServiceProvider extends AddonServiceProvider
             'resources/css/cp.css',
         ],
         'publicDirectory' => 'resources/dist',
+    ];
+
+    /**
+     * The news release PDF listeners: a saved release gets its PDF made or removed, and a
+     * deleted one loses its PDF.
+     *
+     * @var array<class-string, list<class-string>>
+     */
+    // A property default holds no executable line, so coverage reports each item as uncovered
+    // although the listener tests pin both registrations through the event dispatcher.
+    // @pest-mutate-ignore: RemoveArrayItem
+    protected $listen = [
+        EntrySaved::class => [GenerateNewsReleasePdf::class],
+        EntryDeleted::class => [RemoveNewsReleasePdfOnDelete::class],
     ];
 
     /**
