@@ -2,7 +2,7 @@ title: 'UAMSWeb Post Settings'
 fields:
   -
     handle: hide_creator_query
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Hide Creator Information'
       validate:
