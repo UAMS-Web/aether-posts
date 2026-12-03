@@ -2,7 +2,7 @@
 
 A Statamic add-on that holds posts, post categories and post tags: the `posts`, `post_categories` and `post_tags` collections that UAMS sites share. It is its own add-on so that every site installing it gets one definition of those collections. It is part of the Aether ecosystem of UAMS Statamic add-ons.
 
-The add-on ships the three collections' blueprints (`post`, `news_release`, `audio` and `video` for posts, `post_category` and `post_tag`), the fieldsets and templates that belong to them, the `PostsInPostCategory`, `PostsInPostTag` and `TopLevelPostCategories` scopes, the news query services and the `posts_category_link_url` tag. Every handle is unchanged from the site's. The page builder's News block is not registered from here yet: `aether-page-builder` 0.1.0 still registers it, and the add-on takes it over when a release of the page builder drops its copy.
+The add-on ships the three collections' blueprints (`post`, `news_release`, `audio` and `video` for posts, `post_category` and `post_tag`), the fieldsets and templates that belong to them, the `PostsInPostCategory`, `PostsInPostTag` and `TopLevelPostCategories` scopes, the news query services and the `posts_category_link_url` tag. Every handle is unchanged from the site's. The page builder's News block is registered from here: `aether-page-builder` 0.2.0 dropped its copy, and the add-on requires `>=0.2`.
 
 ## Requirements
 
