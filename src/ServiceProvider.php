@@ -157,10 +157,10 @@ class ServiceProvider extends AddonServiceProvider
     /**
      * Register the News block with the page builder, unless the page builder already holds it.
      *
-     * `aether-page-builder` 0.1.0 still registers `uamsweb_block_news` with its own copy of the
-     * fieldset, and a registry refuses a second fieldset for a handle. So the block is registered
-     * from here only when the handle is free; a later page builder release that drops its copy
-     * leaves this registration in effect.
+     * `aether-page-builder` 0.1.x registered `uamsweb_block_news` with its own copy of the
+     * fieldset, and a registry refuses a second fieldset for a handle. 0.2.0 dropped that copy and
+     * this add-on requires `>=0.2`, so the block is registered from here. The check stays so a
+     * registry that already holds the handle, from any source, is left alone.
      *
      * @param  BlockRegistry  $registry  The page builder's registry.
      */

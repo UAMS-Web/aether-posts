@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f17d79c75f6cd7467facee3c313ca034",
+    "content-hash": "4ded12b24f1dd32d9490e2e202ad87e7",
     "packages": [
         {
             "name": "ajthinking/archetype",
@@ -9992,33 +9992,35 @@
         },
         {
             "name": "uams-web/aether-page-builder",
-            "version": "v0.1.0",
+            "version": "v0.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-page-builder.git",
-                "reference": "5096c0afbef1cdded231492e0c238a16aa579e39"
+                "reference": "35154885c320a7b66f943c19b3d1d68985b05249"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-page-builder/zipball/5096c0afbef1cdded231492e0c238a16aa579e39",
-                "reference": "5096c0afbef1cdded231492e0c238a16aa579e39",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-page-builder/zipball/35154885c320a7b66f943c19b3d1d68985b05249",
+                "reference": "35154885c320a7b66f943c19b3d1d68985b05249",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.4",
                 "statamic/cms": "^6.35",
-                "uams-web/aether-fieldtypes": ">=0.1 <1.0"
+                "uams-web/aether-fieldtypes": ">=0.1 <1.0",
+                "uams-web/aether-shared": ">=0.3 <1.0"
             },
             "require-dev": {
                 "cweagans/composer-patches": "^2.0",
                 "driftingly/rector-laravel": "^2.6",
                 "larastan/larastan": "^3.13",
                 "laravel/pint": "^1.32",
+                "orchestra/pest-plugin-testbench": "^5.1",
                 "orchestra/testbench": "^11.3",
                 "pestphp/pest": "^5.3",
                 "pestphp/pest-plugin-phpstan": "^5.2",
                 "rector/rector": "^2.7",
-                "uams-web/patches-orchestra-testbench-core": "^1.1.0",
+                "uams-web/patches-orchestra-testbench-core": "^1.2.0",
                 "uams-web/patches-pest-plugin-mutate": "^1.4.0"
             },
             "type": "statamic-addon",
@@ -10062,8 +10064,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-page-builder/issues",
                 "source": "https://github.com/UAMS-Web/aether-page-builder"
             },
-            "time": "2026-11-29T00:20:49+00:00",
-            "published-time": "2026-11-29T02:02:13+00:00"
+            "time": "2026-12-03T14:20:31+00:00",
+            "published-time": "2026-12-03T14:21:20+00:00"
         },
         {
             "name": "uams-web/aether-shared",
