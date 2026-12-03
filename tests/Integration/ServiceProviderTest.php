@@ -10,6 +10,7 @@ use Statamic\Facades\AssetContainer;
 use Statamic\Facades\Collection;
 use UAMSWebAetherPosts\ServiceProvider;
 use UAMSWebAetherPosts\Support\Statamic\Assets\NewsReleases\AugmentedAsset;
+use UAMSWebAetherPosts\Tags\DepartmentHub;
 use UAMSWebAetherPosts\Tags\NewsArchive;
 use UAMSWebAetherPosts\Tags\UamsNews;
 
@@ -61,4 +62,9 @@ it('gives a news_releases asset the add-on augmented class', function (): void {
 it('registers the news_archive tag', function (): void {
     // Expect Statamic to resolve the tag handle to the add-on's class
     expect(app('statamic.tags')->get('news_archive'))->toBe(NewsArchive::class);
+});
+
+it('registers the department_hub tag', function (): void {
+    // Expect Statamic to resolve the tag handle to the add-on's class
+    expect(app('statamic.tags')->get('department_hub'))->toBe(DepartmentHub::class);
 });

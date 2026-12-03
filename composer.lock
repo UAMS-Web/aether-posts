@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "473055d956aca7f5c11a3770fd41d03d",
+    "content-hash": "80fbf196bff40942125d100b45e097e7",
     "packages": [
         {
             "name": "ajthinking/archetype",
@@ -10069,16 +10069,16 @@
         },
         {
             "name": "uams-web/aether-shared",
-            "version": "v0.3.0",
+            "version": "v0.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-shared.git",
-                "reference": "2f997d8d72c7ef9b8014c1cc658b19134c4e3bd2"
+                "reference": "c4adce98b24c5c2ec6d940cc1fc1e6edb86cc035"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-shared/zipball/2f997d8d72c7ef9b8014c1cc658b19134c4e3bd2",
-                "reference": "2f997d8d72c7ef9b8014c1cc658b19134c4e3bd2",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-shared/zipball/c4adce98b24c5c2ec6d940cc1fc1e6edb86cc035",
+                "reference": "c4adce98b24c5c2ec6d940cc1fc1e6edb86cc035",
                 "shasum": ""
             },
             "require": {
@@ -10096,7 +10096,7 @@
                 "pestphp/pest": "^5.3",
                 "pestphp/pest-plugin-phpstan": "^5.2",
                 "rector/rector": "^2.7",
-                "uams-web/patches-orchestra-testbench-core": "^1.1.0",
+                "uams-web/patches-orchestra-testbench-core": "^1.3.0",
                 "uams-web/patches-pest-plugin-mutate": "^1.4.0"
             },
             "type": "statamic-addon",
@@ -10137,8 +10137,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-shared/issues",
                 "source": "https://github.com/UAMS-Web/aether-shared"
             },
-            "time": "2026-12-03T00:18:59+00:00",
-            "published-time": "2026-12-03T00:19:33+00:00"
+            "time": "2026-12-03T18:14:46+00:00",
+            "published-time": "2026-12-03T18:16:06+00:00"
         },
         {
             "name": "ueberdosis/tiptap-php",
