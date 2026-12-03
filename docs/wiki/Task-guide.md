@@ -1,4 +1,4 @@
-Written against v0.1.0.
+Written against v0.3.0.
 
 List the posts filed under one category, or tagged with one tag, in an Antlers template.
 
