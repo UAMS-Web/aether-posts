@@ -163,7 +163,7 @@ fields:
       default: false
   -
     handle: hide_creator_query
-    field: uamsweb_post_settings.hide_creator_query
+    field: aether-posts::uamsweb_post_settings.hide_creator_query
     config:
       if:
         format: 'contains_any excerpts, full'
