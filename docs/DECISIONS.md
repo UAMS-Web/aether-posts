@@ -96,3 +96,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Leaving the classes in the site, which keeps the posts-domain usage logic outside the posts add-on. Moving only the usage trait and resolver, which leaves the site wiring a feature the add-on only half ships.
 
 **Companion.** `UAMS-Web/aether-posts#30`, `UAMS-Web/aether-shared#27`, `UAMS-Web/aether-posts#7`.
+
+## 2026-12-03: The department hub people zone stays the leadership spine through `resolveLeadership()` on the contract (UAMS-Web/aether-posts#53)
+
+**Decision.** `DepartmentHubPeopleLookup` in `UAMS-Web/aether-shared` gains `resolveLeadership()`, `aether-people` implements it on `DepartmentHubPeopleRoster`, and the `department_hub` tag in this add-on reads the people zone from it. The hub's rendered output is unchanged.
+
+**Why.** The site's tag renders only the people who hold a mapped leadership role; its own comment gates the fuller roster on the role-link audit. The contract as first written carried only `resolvePeople()`, which `aether-people` binds to the fuller roster, so moving the tag onto it would have changed the people zone on every hub site inside a move ticket. `news_archive` needs only the organization lookup and moves independently.
+
+**Rejected.** Using `resolvePeople()` as the contract stands, which ships a change nobody reviewed to the people zone. Leaving `department_hub` in the site, which stalls the last slice of UAMS-Web/aether-posts#7 for a method the contract can carry.
+
+**Companion.** `UAMS-Web/aether-posts#53`, `UAMS-Web/aether-shared#44`, `UAMS-Web/aether-people#232`, `UAMS-Web/aether-posts#55`, `UAMS-Web/aether-posts#7`.
