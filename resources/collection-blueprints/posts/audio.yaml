@@ -9,7 +9,7 @@ tabs:
         fields:
           -
             handle: title
-            field: uamsweb_post_settings.title
+            field: aether-shared::uamsweb_post_settings.title
             config:
               required: true
               validate:
@@ -47,7 +47,7 @@ tabs:
         fields:
           -
             handle: intro
-            field: uamsweb_common.article
+            field: aether-shared::uamsweb_common.article
             config:
               display: Introduction
               localizable: false
@@ -63,7 +63,7 @@ tabs:
               localizable: false
           -
             handle: genre
-            field: uamsweb_common.genre
+            field: aether-shared::uamsweb_common.genre
             config:
               if:
                 series: 'equals empty'
@@ -88,7 +88,7 @@ tabs:
                       icon: media-music-sound-equalizer
                       fields:
                         -
-                          import: uamsweb_audio_segment_local_file
+                          import: aether-shared::uamsweb_audio_segment_local_file
                 new_video_segment_group:
                   display: 'New Video Segment Group'
                   sets:
@@ -132,7 +132,7 @@ tabs:
                 series: 'not empty'
           -
             handle: show_notes
-            field: uamsweb_common.article
+            field: aether-shared::uamsweb_common.article
             config:
               display: 'Show Notes'
               instructions: 'Episode show notes: summary, topics, and links.'
@@ -141,7 +141,7 @@ tabs:
                 series: 'not empty'
           -
             handle: episode_transcript
-            field: uamsweb_common.bard_transcript
+            field: aether-shared::uamsweb_common.bard_transcript
             config:
               display: 'Episode Transcript'
               localizable: false
@@ -184,7 +184,7 @@ tabs:
         fields:
           -
             handle: series_boilerplate_display_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Display Audio Series Boilerplate'
               default: true

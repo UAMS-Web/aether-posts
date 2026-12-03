@@ -9,7 +9,7 @@ tabs:
         fields:
           -
             handle: title
-            field: uamsweb_post_settings.title
+            field: aether-shared::uamsweb_post_settings.title
             config:
               required: true
               validate:
@@ -61,7 +61,7 @@ tabs:
         fields:
           -
             handle: content
-            field: uamsweb_common.article_with_sets
+            field: aether-shared::uamsweb_common.article_with_sets
             config:
               display: Content
               localizable: false

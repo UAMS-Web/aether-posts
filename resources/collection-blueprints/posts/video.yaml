@@ -9,7 +9,7 @@ tabs:
         fields:
           -
             handle: title
-            field: uamsweb_post_settings.title
+            field: aether-shared::uamsweb_post_settings.title
             config:
               required: true
               validate:
@@ -36,7 +36,7 @@ tabs:
         fields:
           -
             handle: intro
-            field: uamsweb_common.article
+            field: aether-shared::uamsweb_common.article
             config:
               display: Introduction
               localizable: false
@@ -57,7 +57,7 @@ tabs:
         fields:
           -
             handle: series
-            field: uamsweb_common_video.series
+            field: aether-shared::uamsweb_common_video.series
           -
             handle: segments
             field:
@@ -116,7 +116,7 @@ tabs:
         fields:
           -
             handle: series_boilerplate_display_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Display Video Series Boilerplate'
               default: true
