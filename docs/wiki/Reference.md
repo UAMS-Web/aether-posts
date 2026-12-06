@@ -1,4 +1,4 @@
-Written against v0.3.1.
+Written against v0.3.2.
 
 What the add-on provides. It has no settings of its own: `config/aether-posts.php` holds no keys, and publishing it with `php artisan vendor:publish --tag=aether-posts-config` only places the file in the host.
 
@@ -33,6 +33,8 @@ A host's own `resources/blueprints/vendor/collections/<collection>/` still wins 
 `uamsweb_post_curation`, `uamsweb_post_subject_matter`, `uamsweb_post_settings` and `uamsweb_block_news`. The blueprints also import the host's shared fieldsets by bare handle (`uamsweb_common`, `uamsweb_post_behavior` and others), so the host keeps those.
 
 `uamsweb_post_settings` carries the `hide_creator_query` toggle (Hide Creator Information), which the News block reuses. Since v0.2.0.
+
+The `content` field of the `post` and `news_release` blueprints is the `article_with_sets` field of the `aether-page-builder` fieldset of that name, which the add-on requires, rather than a field of the host's `uamsweb_common` fieldset. Since v0.3.2.
 
 ## Query scopes
 
