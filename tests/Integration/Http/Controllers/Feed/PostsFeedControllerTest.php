@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
+use Statamic\Entries\Collection as EntriesCollection;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry;
@@ -383,6 +384,46 @@ it('answers 500 when the current site cannot be resolved', function (): void {
         expect($httpException->getStatusCode())->toBe(500);
         expect($httpException->getMessage())->toBe('Unable to resolve the current site for the feed.');
     }
+});
+
+it('answers 404 for a site the posts collection is not enabled on', function (): void {
+    // Enable the collection on the default site only
+    $collection = mustBe(EntriesCollection::class, CollectionFacade::findByHandle('posts'), 'the posts collection');
+    $collection->sites(['default']);
+    $collection->save();
+    feedPost('mine', 'default', '2024-05-01', true);
+
+    Site::setCurrent('news');
+
+    try {
+        (new PostsFeedController)();
+        $this->fail('Expected a site without posts to answer as a missing page.');
+    } catch (HttpException $httpException) {
+        expect($httpException->getStatusCode())->toBe(404);
+    }
+});
+
+it('answers 404 when the host has no posts collection', function (): void {
+    mustBe(EntriesCollection::class, CollectionFacade::findByHandle('posts'), 'the posts collection')->delete();
+
+    Site::setCurrent('default');
+
+    try {
+        (new PostsFeedController)();
+        $this->fail('Expected a host without posts to answer as a missing page.');
+    } catch (HttpException $httpException) {
+        expect($httpException->getStatusCode())->toBe(404);
+    }
+});
+
+it('still serves a site the posts collection is enabled on after another site was refused', function (): void {
+    // Enable the collection on the default site only
+    $collection = mustBe(EntriesCollection::class, CollectionFacade::findByHandle('posts'), 'the posts collection');
+    $collection->sites(['default']);
+    $collection->save();
+    feedPost('mine', 'default', '2024-05-01', true);
+
+    expect(feedItemTitles(renderFeed('default')))->toBe(['Post mine']);
 });
 
 it('opens with the XML declaration and ends with a newline', function (): void {
