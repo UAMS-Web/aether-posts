@@ -7,7 +7,9 @@ namespace UAMSWebAetherPosts\Http\Controllers\Feed;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
+use Statamic\Entries\Collection as EntriesCollection;
 use Statamic\Entries\Entry;
+use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\Site;
 use Statamic\Sites\Site as SiteObject;
@@ -34,8 +36,9 @@ use XMLWriter;
  * The document is built with XMLWriter, so every value is XML-escaped and the
  * excerpt is CDATA-wrapped.
  *
- * Route registration (per site, `posts`-enabled sites only) is
- * {@see ServiceProvider::registerFeedRoutes()}.
+ * Route registration (under every site's prefix) is {@see ServiceProvider::registerFeedRoutes()}.
+ * The controller answers 404 for a site the `posts` collection is not enabled on and for a host
+ * with no `posts` collection.
  */
 final class PostsFeedController
 {
@@ -60,6 +63,12 @@ final class PostsFeedController
         // facade's mixed return for the analyzer.
         if (! $site instanceof SiteObject) {
             abort(500, 'Unable to resolve the current site for the feed.');
+        }
+
+        // The route exists under every site prefix, so a site the collection is not enabled on,
+        // or a host with no collection, answers as a missing page rather than an empty feed
+        if (! $this->servesPosts($site)) {
+            abort(404);
         }
 
         // Site's accessors are untyped (mixed); guard each to a string rather
@@ -113,6 +122,30 @@ final class PostsFeedController
             200,
             ['Content-Type' => 'application/rss+xml; charset=UTF-8']
         );
+    }
+
+    /**
+     * Whether the `posts` collection exists and is enabled on the site.
+     *
+     * @param  SiteObject  $site  The site the request resolved to.
+     * @return bool True when the site serves a feed.
+     */
+    private function servesPosts(SiteObject $site): bool
+    {
+        $posts = CollectionFacade::findByHandle(self::COLLECTION);
+
+        // A host without the collection has no feed to serve
+        if (! $posts instanceof EntriesCollection) {
+            return false;
+        }
+
+        /** @var Collection<int, string> $enabledSites */
+        $enabledSites = $posts->sites();
+
+        $handle = $site->handle();
+
+        // Site handles and the collection's site list are both strings
+        return \is_string($handle) && $enabledSites->contains($handle);
     }
 
     /**
