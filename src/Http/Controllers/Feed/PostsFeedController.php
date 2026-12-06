@@ -9,6 +9,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Statamic\Entries\Collection as EntriesCollection;
 use Statamic\Entries\Entry;
+use Statamic\Exceptions\NotFoundHttpException;
 use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\Site;
@@ -66,9 +67,11 @@ final class PostsFeedController
         }
 
         // The route exists under every site prefix, so a site the collection is not enabled on,
-        // or a host with no collection, answers as a missing page rather than an empty feed
+        // or a host with no collection, answers as a missing page rather than an empty feed.
+        // Statamic's own exception renders the host's `errors.404` view; `abort(404)` throws
+        // Symfony's, which falls through to the framework's bare page.
         if (! $this->servesPosts($site)) {
-            abort(404);
+            throw new NotFoundHttpException;
         }
 
         // Site's accessors are untyped (mixed); guard each to a string rather
