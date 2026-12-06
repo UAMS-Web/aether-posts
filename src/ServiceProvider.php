@@ -7,11 +7,9 @@ namespace UAMSWebAetherPosts;
 use Illuminate\Support\Collection as IlluminateCollection;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
-use Statamic\Entries\Collection as EntriesCollection;
 use Statamic\Events\EntryDeleted;
 use Statamic\Events\EntrySaved;
 use Statamic\Facades\Blueprint;
-use Statamic\Facades\Collection;
 use Statamic\Facades\Site;
 use Statamic\Facades\URL;
 use Statamic\Providers\AddonServiceProvider;
@@ -113,34 +111,23 @@ class ServiceProvider extends AddonServiceProvider
     }
 
     /**
-     * Register `feed.xml` under each site's URL prefix, for the sites the `posts` collection is enabled on.
+     * Register `feed.xml` under every site's URL prefix.
      *
-     * The sites come from the collection's own sites list, the way WordPress gave each site its own
-     * feed. Nothing is registered when the host has no `posts` collection. A fixed path is matched
-     * before Statamic's catch-all, so `/feed.xml` always reaches the controller.
+     * No collection is read here. Reading `posts` at boot fails every boot, console commands
+     * included, when the cached collection cannot be read back, and it fixes the route list at
+     * boot. {@see PostsFeedController} decides per request whether the current site serves a feed
+     * and answers 404 where it does not. A fixed path is matched before Statamic's catch-all, so
+     * `/feed.xml` always reaches the controller.
      */
     public function registerFeedRoutes(): void
     {
-        $posts = Collection::findByHandle('posts');
-
-        // A host without the collection has no feed to serve
-        if (! $posts instanceof EntriesCollection) {
-            return;
-        }
-
-        /** @var IlluminateCollection<int, string> $postsSites */
-        $postsSites = $posts->sites();
-        $postsSiteHandles = $postsSites->all();
-
         /** @var IlluminateCollection<string, SiteObject> $sites */
         $sites = Site::all();
 
         // Collect each site's URL prefix; sites that share one register the same route, which the router keeps once
         $prefixes = [];
         foreach ($sites as $site) {
-            // Site handles and the collection's site list are both strings, so a loose comparison selects the same sites
-            // @pest-mutate-ignore: TrueToFalse
-            $url = \in_array($site->handle(), $postsSiteHandles, true) ? $site->url() : null;
+            $url = $site->url();
 
             if (\is_string($url)) {
                 $prefixes[] = URL::makeRelative($url);

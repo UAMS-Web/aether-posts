@@ -12,8 +12,9 @@ covers(ServiceProvider::class);
 
 /**
  * Route-wiring coverage for the outbound `posts` feed (UAMS-Web/uams-statamic-archive#1042): that
- * `{site}/feed.xml` is registered per `posts`-enabled site and served as RSS 2.0. The feed's item
- * behavior is covered in PostsFeedControllerTest.
+ * `{site}/feed.xml` is registered under every site's prefix without reading the `posts` collection
+ * (UAMS-Web/aether-posts#66). Whether a site serves the feed is decided per request, and the feed's
+ * item behavior is covered in PostsFeedControllerTest.
  *
  * @command  vendor/bin/pest tests/Integration/Http/Controllers/Feed/PostsFeedRouteTest.php
  */
@@ -62,24 +63,38 @@ function registerFeedFor(array $collectionSites): void
     app(ServiceProvider::class, ['app' => app()])->registerFeedRoutes();
 }
 
-it('registers the feed under each site the posts collection is enabled on', function (): void {
+it('registers the feed under every site, whichever sites the posts collection is enabled on', function (): void {
     registerFeedFor(['default', 'news']);
+
+    expect(feedRouteUris())->toBe(['feed.xml', 'news/feed.xml', 'other/feed.xml']);
+});
+
+it('registers the feed when the host has no posts collection', function (): void {
+    config(['statamic.system.multisite' => true]);
+    Site::setSites([
+        'default' => ['name' => 'Default', 'url' => '/', 'locale' => 'en_US'],
+        'news' => ['name' => 'News', 'url' => '/news', 'locale' => 'en_US'],
+    ]);
+
+    app(ServiceProvider::class, ['app' => app()])->registerFeedRoutes();
 
     expect(feedRouteUris())->toBe(['feed.xml', 'news/feed.xml']);
 });
 
-it('leaves a site the posts collection is not enabled on without a feed', function (): void {
-    registerFeedFor(['default', 'news']);
+it('reads no collection while registering, so a cached collection that cannot load cannot break the boot', function (): void {
+    config(['statamic.system.multisite' => true]);
+    Site::setSites([
+        'default' => ['name' => 'Default', 'url' => '/', 'locale' => 'en_US'],
+        'news' => ['name' => 'News', 'url' => '/news', 'locale' => 'en_US'],
+    ]);
 
-    expect(feedRouteUris())->not->toContain('other/feed.xml');
-});
-
-it('registers no feed route when the host has no posts collection', function (): void {
-    Collection::shouldReceive('findByHandle')->with('posts')->once()->andReturnNull();
+    // Stand in for the Stache failing to unserialize a stale cached collection: any collection
+    // read throws, and any other call on the facade is refused
+    Collection::shouldReceive('findByHandle')->andThrow(new Error('The script tried to call a method on an incomplete object.'));
 
     app(ServiceProvider::class, ['app' => app()])->registerFeedRoutes();
 
-    expect(feedRouteUris())->toBe([]);
+    expect(feedRouteUris())->toBe(['feed.xml', 'news/feed.xml']);
 });
 
 it('registers each shared site prefix once', function (): void {
