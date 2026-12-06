@@ -142,7 +142,7 @@ The lead count is the `lead_count` parameter, else the hub entry's `lead_count` 
 
 Since v0.2.0. Each site that the `posts` collection is enabled on serves `{site}/feed.xml`: the 10 most recent published posts, newest first, each with its excerpt rather than its full content. Draft and scheduled posts are left out, and so are private and password-protected posts, because their linked pages would 404 or ask for a password.
 
-The route is registered under every site's URL prefix, and each request decides whether to serve the feed. A site the `posts` collection is not enabled on, and a host that has no `posts` collection, answers 404. Nothing reads the collection while the add-on boots, so a cached collection that cannot be loaded no longer stops the application from starting.
+The route is registered under every site's URL prefix, and each request decides whether to serve the feed. A site the `posts` collection is not enabled on, and a host that has no `posts` collection, answer 404 through the host's own 404 page. Nothing reads the collection while the add-on boots, so a cached collection that cannot be loaded no longer stops the application from starting.
 
 ## Computed fields
 
