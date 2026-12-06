@@ -21,8 +21,9 @@ const SHARED_FIELDSETS = [
 ];
 
 beforeEach(function (): void {
-    // Serve the shared fieldsets under their namespace, as the installed package does for a host
+    // Serve the shared and page builder fieldsets under their namespaces, as the installed packages do for a host
     Fieldset::addNamespace('aether-shared', dirname(__DIR__, 3).'/vendor/uams-web/aether-shared/resources/fieldsets');
+    Fieldset::addNamespace('aether-page-builder', dirname(__DIR__, 3).'/vendor/uams-web/aether-page-builder/resources/fieldsets');
 });
 
 it('points each blueprint field at the shared field and resolves it with its type', function (string $blueprint, string $handle, string $reference, string $type): void {
@@ -61,9 +62,9 @@ it('points each blueprint field at the shared field and resolves it with its typ
     'audio transcript' => ['audio', 'episode_transcript', 'aether-shared::uamsweb_common.bard_transcript', 'bard'],
     'audio boilerplate toggle' => ['audio', 'series_boilerplate_display_query', 'aether-shared::uamsweb_common.true_false', 'true_false'],
     'news release title' => ['news_release', 'title', 'aether-shared::uamsweb_post_settings.title', 'text'],
-    'news release content' => ['news_release', 'content', 'aether-shared::uamsweb_common.article_with_sets', 'bard'],
+    'news release content' => ['news_release', 'content', 'aether-page-builder::article_with_sets.article_with_sets', 'aether_article_with_sets'],
     'post title' => ['post', 'title', 'aether-shared::uamsweb_post_settings.title', 'text'],
-    'post content' => ['post', 'content', 'aether-shared::uamsweb_common.article_with_sets', 'bard'],
+    'post content' => ['post', 'content', 'aether-page-builder::article_with_sets.article_with_sets', 'aether_article_with_sets'],
     'video title' => ['video', 'title', 'aether-shared::uamsweb_post_settings.title', 'text'],
     'video intro' => ['video', 'intro', 'aether-shared::uamsweb_common.article', 'bard'],
     'video series' => ['video', 'series', 'aether-shared::uamsweb_common_video.series', 'terms'],
