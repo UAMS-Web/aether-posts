@@ -26,10 +26,15 @@ cntrl
 computeds
 cweagans
 encapsed
+esac
 fieldsets
 fieldtypes
 flysystem
 frontmatter
+gsub
+inrun
+inscore
+intests
 Larastan
 laravel
 Livewire
@@ -39,7 +44,9 @@ narrowings
 nullsafe
 Packagist
 paratest
+PATHEXT
 PCOV
+perfile
 pestphp
 phpcs
 phpstan

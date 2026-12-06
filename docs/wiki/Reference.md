@@ -1,4 +1,4 @@
-Written against v0.3.1.
+Written against v0.3.2.
 
 What the add-on provides. It has no settings of its own: `config/aether-posts.php` holds no keys, and publishing it with `php artisan vendor:publish --tag=aether-posts-config` only places the file in the host.
 
@@ -33,6 +33,8 @@ A host's own `resources/blueprints/vendor/collections/<collection>/` still wins 
 `uamsweb_post_curation`, `uamsweb_post_subject_matter`, `uamsweb_post_settings` and `uamsweb_block_news`. The blueprints also import the host's shared fieldsets by bare handle (`uamsweb_common`, `uamsweb_post_behavior` and others), so the host keeps those.
 
 `uamsweb_post_settings` carries the `hide_creator_query` toggle (Hide Creator Information), which the News block reuses. Since v0.2.0.
+
+The `content` field of the `post` and `news_release` blueprints is the `article_with_sets` field of the `aether-page-builder` fieldset of that name, which the add-on requires, rather than a field of the host's `uamsweb_common` fieldset. Since v0.3.2.
 
 ## Query scopes
 
@@ -142,7 +144,7 @@ The lead count is the `lead_count` parameter, else the hub entry's `lead_count` 
 
 Since v0.2.0. Each site that the `posts` collection is enabled on serves `{site}/feed.xml`: the 10 most recent published posts, newest first, each with its excerpt rather than its full content. Draft and scheduled posts are left out, and so are private and password-protected posts, because their linked pages would 404 or ask for a password.
 
-The route is registered under every site's URL prefix, and each request decides whether to serve the feed. A site the `posts` collection is not enabled on, and a host that has no `posts` collection, answers 404. Nothing reads the collection while the add-on boots, so a cached collection that cannot be loaded no longer stops the application from starting.
+The route is registered under every site's URL prefix, and each request decides whether to serve the feed. A site the `posts` collection is not enabled on, and a host that has no `posts` collection, answer 404 through the host's own 404 page. Nothing reads the collection while the add-on boots, so a cached collection that cannot be loaded no longer stops the application from starting.
 
 ## Computed fields
 
