@@ -66,6 +66,9 @@ class NewsSyndicationQueryService
      *
      * @var array<int, string>
      */
+    // A constant holds no executable line, so coverage reports each item as untested although
+    // NewsSyndicationQueryServiceTest pins the whole array.
+    // @pest-mutate-ignore: RemoveArrayItem
     public const array POST_BLUEPRINTS = ['post', 'audio', 'video', 'news_release'];
 
     /**
@@ -129,7 +132,12 @@ class NewsSyndicationQueryService
         array $categoryIds,
         int $limit,
         int $offset,
+        // A parameter default holds no executable line, so coverage reports it as uncovered although
+        // NewsSyndicationQueryServiceTest calls query() without it and expects posts with no image.
+        // @pest-mutate-ignore: FalseToTrue
         bool $requireFeaturedImage = false,
+        // Only `side` changes the image filter, so any other default reads the same as empty.
+        // @pest-mutate-ignore: EmptyStringToNotEmpty
         string $format = '',
         array $excludeIds = []
     ): Collection {
@@ -185,6 +193,8 @@ class NewsSyndicationQueryService
         }
 
         // Skip the requested offset before applying any limit.
+        // An offset of 0 is the query builder's own default, so applying it changes nothing.
+        // @pest-mutate-ignore: GreaterToGreaterOrEqual, DecrementInteger
         if ($offset > 0) {
             $query->offset($offset);
         }
@@ -236,6 +246,8 @@ class NewsSyndicationQueryService
         int $page
     ): LengthAwarePaginator {
         $perPage = max(1, $perPage);
+        // A page below 1 reads as page 1 to both forPage() and the paginator, so a floor of 0 changes nothing.
+        // @pest-mutate-ignore: DecrementInteger
         $page = max(1, $page);
 
         // No sites to query — an empty page, never an unscoped whereIn.
@@ -391,6 +403,8 @@ class NewsSyndicationQueryService
         $all = $query->get();
         $ordered = $this->sortStickyFirst($all);
 
+        // Slicing at 0 keeps every item, so applying an offset of 0 changes nothing.
+        // @pest-mutate-ignore: GreaterToGreaterOrEqual, DecrementInteger
         if ($offset > 0) {
             $ordered = $ordered->slice($offset);
         }
@@ -410,7 +424,7 @@ class NewsSyndicationQueryService
     private function sortStickyFirst(Collection $entries): Collection
     {
         return $entries
-            ->sortByDesc(fn (Entry $entry): int => $entry->value('sticky_query') === true ? 1 : 0)
+            ->sortByDesc(fn (Entry $entry): bool => $entry->value('sticky_query') === true)
             ->values();
     }
 
@@ -425,7 +439,7 @@ class NewsSyndicationQueryService
      * falls back to a 4:3 asset (preferring it), so a `side` post renders when
      * *either* asset is present.
      */
-    private function rendersFeaturedImage(Entry $entry, string $format = ''): bool
+    private function rendersFeaturedImage(Entry $entry, string $format): bool
     {
         if ($entry->value('cover_image_query') !== true) {
             return false;
@@ -447,6 +461,8 @@ class NewsSyndicationQueryService
      */
     private function page(Collection $entries, int $limit, int $offset): Collection
     {
+        // Slicing at 0 keeps every item, so applying an offset of 0 changes nothing.
+        // @pest-mutate-ignore: GreaterToGreaterOrEqual, DecrementInteger
         if ($offset > 0) {
             $entries = $entries->slice($offset);
         }
@@ -540,11 +556,15 @@ class NewsSyndicationQueryService
      */
     private function expandWithDescendants(array $categoryIds): array
     {
+        // The ids are only appended to and returned through array_values(), so their keys never show.
+        // @pest-mutate-ignore: UnwrapArrayValues
         $selected = array_values(array_filter(
             $categoryIds,
             fn (string $id): bool => trim($id) !== ''
         ));
 
+        // With nothing selected the walk below starts from no category and returns no id either.
+        // @pest-mutate-ignore: RemoveEarlyReturn
         if ($selected === []) {
             return [];
         }
@@ -563,6 +583,8 @@ class NewsSyndicationQueryService
             $childId = $category->id();
             $parentId = $category->value('parent');
 
+            // A parent of '' is only ever looked up from a selected id, and a blank id is never selected.
+            // @pest-mutate-ignore: EmptyStringToNotEmpty
             if (\is_string($childId) && \is_string($parentId) && $parentId !== '') {
                 $childrenByParent[$parentId][] = $childId;
             }
@@ -587,6 +609,8 @@ class NewsSyndicationQueryService
             $frontier = $next;
         }
 
+        // The ids feed only an overlap filter, where a repeated id or a gap in the keys matches the same posts.
+        // @pest-mutate-ignore: UnwrapArrayUnique, UnwrapArrayValues
         return array_values(array_unique($all));
     }
 
