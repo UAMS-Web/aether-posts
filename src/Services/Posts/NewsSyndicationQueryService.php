@@ -66,6 +66,9 @@ class NewsSyndicationQueryService
      *
      * @var array<int, string>
      */
+    // A constant holds no executable line, so coverage reports each item as untested although
+    // NewsSyndicationQueryServiceTest pins the whole array.
+    // @pest-mutate-ignore: RemoveArrayItem
     public const array POST_BLUEPRINTS = ['post', 'audio', 'video', 'news_release'];
 
     /**
@@ -129,6 +132,9 @@ class NewsSyndicationQueryService
         array $categoryIds,
         int $limit,
         int $offset,
+        // A parameter default holds no executable line, so coverage reports it as uncovered although
+        // NewsSyndicationQueryServiceTest calls query() without it and expects posts with no image.
+        // @pest-mutate-ignore: FalseToTrue
         bool $requireFeaturedImage = false,
         // Only `side` changes the image filter, so any other default reads the same as empty.
         // @pest-mutate-ignore: EmptyStringToNotEmpty
