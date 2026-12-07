@@ -173,7 +173,7 @@ class NewsSpringboardService
         $leadCount = $config['lead_count'] ?? self::DEFAULT_LEAD_COUNT;
         // Department-filtered central news + the site's optional local posts (UAMS-Web/uams-statamic-archive#1555).
         $sources = $config['sources'] ?? [NewsSyndicationQueryService::NEWS_SITE, NewsSyndicationQueryService::SOURCE_CURRENT];
-        $threshold = max(1, $config['section_threshold'] ?? 1);
+        $threshold = isset($config['section_threshold']) ? max(1, $config['section_threshold']) : 1;
         $sectionTypes = $config['section_types'] ?? self::defaultSectionTypes();
 
         $sites = $this->news->resolveSiteHandles($sources, $currentSiteHandle);
