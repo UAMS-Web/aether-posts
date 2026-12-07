@@ -11,10 +11,11 @@ name: CI
 # THE PIN. `uses:` names a release tag of the reusable workflow, never a branch, so a change to
 # the chain reaches this repository only when the tag here moves. Dependabot does not move it.
 # THE MUTATION PASS. The call passes no `mutate` input, so the chain's `mutate` job runs. It is
-# scoped by `mutate-paths` to `PostsReadingMetricsService`, which killed every mutant on the site
-# before it moved here and killed all 223 here (UAMS-Web/aether-posts#86). The rest of `src/` is
-# not yet mutation-clean: a full pass left 428 survivors in 11 other classes, each with its own
-# ticket, and a class joins `mutate-paths` when its ticket closes. A pull request and a push
+# scoped by `mutate-paths` to the classes that have met the bar: `PostsReadingMetricsService`,
+# which killed every mutant on the site before it moved here and all 223 here
+# (UAMS-Web/aether-posts#86), and `NewsSyndicationQueryService` (UAMS-Web/aether-posts#88). The
+# rest of `src/` is not yet mutation-clean: a full pass left survivors in other classes, each with
+# its own ticket, and a class joins `mutate-paths` when its ticket closes. A pull request and a push
 # mutate the files under `mutate-paths` that the commit changes; a scheduled or dispatched run
 # mutates every file under them, which needs the chain at v0.26.1 or later (at v0.23.1 a one-shard
 # run ignored `mutate-paths` and mutated all of `src/`, UAMS-Web/uams-ci-workflows#134). The
@@ -78,7 +79,7 @@ jobs:
     with:
       linux-only: true
       # The classes held to the mutation bar; see THE MUTATION PASS in the header.
-      mutate-paths: src/Services/Posts/PostsReadingMetricsService.php
+      mutate-paths: src/Services/Posts/PostsReadingMetricsService.php src/Services/Posts/NewsSyndicationQueryService.php
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
   decision-log:
