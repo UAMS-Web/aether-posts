@@ -153,7 +153,10 @@ class ServiceProvider extends AddonServiceProvider
      */
     public function registerNewsBlock(BlockRegistry $registry): void
     {
-        // Leave a block the page builder registered itself alone
+        // Leave a block the page builder registered itself alone. Every handle is a non-numeric
+        // string, which loose and strict comparison treat alike, so the strict flag cannot change
+        // the result.
+        // @pest-mutate-ignore: TrueToFalse
         if (\in_array(self::NEWS_BLOCK, $registry->handles(BlockRegistry::BLOCK), true)) {
             return;
         }
@@ -162,6 +165,10 @@ class ServiceProvider extends AddonServiceProvider
             'display' => 'News',
             'instructions' => 'Dynamic news content',
             'icon' => 'dashboard-layout',
+            // The registry's own default group is `interactive` (aether-page-builder v0.5.0,
+            // BlockRegistry::registerBlock()), so dropping this item lists the block in the same
+            // group. It stays explicit so the listing does not depend on that default.
+            // @pest-mutate-ignore: RemoveArrayItem
             'group' => 'interactive',
             'order' => 110,
         ]);
