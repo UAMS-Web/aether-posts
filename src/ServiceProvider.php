@@ -153,7 +153,10 @@ class ServiceProvider extends AddonServiceProvider
      */
     public function registerNewsBlock(BlockRegistry $registry): void
     {
-        // Leave a block the page builder registered itself alone
+        // Leave a block the page builder registered itself alone. Every handle is a non-numeric
+        // string, which loose and strict comparison treat alike, so the strict flag cannot change
+        // the result.
+        // @pest-mutate-ignore: TrueToFalse
         if (\in_array(self::NEWS_BLOCK, $registry->handles(BlockRegistry::BLOCK), true)) {
             return;
         }
