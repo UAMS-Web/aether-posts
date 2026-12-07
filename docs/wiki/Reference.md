@@ -1,4 +1,4 @@
-Written against v0.3.2.
+Written against v0.3.3.
 
 What the add-on provides. It has no settings of its own: `config/aether-posts.php` holds no keys, and publishing it with `php artisan vendor:publish --tag=aether-posts-config` only places the file in the host.
 

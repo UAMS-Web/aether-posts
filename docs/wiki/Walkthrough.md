@@ -1,4 +1,4 @@
-Written against v0.3.2.
+Written against v0.3.3.
 
 By the end of this page you will have a post, a post category and a post tag created from the add-on's blueprints in the Control Panel.
 
