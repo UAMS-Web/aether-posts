@@ -78,7 +78,7 @@ jobs:
     with:
       linux-only: true
       # The classes held to the mutation bar; see THE MUTATION PASS in the header.
-      mutate-paths: src/Services/Posts/PostsReadingMetricsService.php src/Services/Posts/NewsSyndicationQueryService.php src/Services/Posts/NewsSpringboardService.php src/Services/ComputedFields/Reverse/ReverseEntryReferenceResolver.php src/Support/Statamic/NewsSectionGrid.php src/Tags/PostsCategoryLinkUrl.php src/Tags/NewsHome.php
+      mutate-paths: src/Services/Posts/PostsReadingMetricsService.php src/Services/Posts/NewsSyndicationQueryService.php src/Services/Posts/NewsSpringboardService.php src/Services/ComputedFields/Reverse/ReverseEntryReferenceResolver.php src/Support/Statamic/NewsSectionGrid.php src/Tags/PostsCategoryLinkUrl.php src/Tags/NewsHome.php src/Scopes/PostsInPostTagBySlug.php
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
   decision-log:
