@@ -1,5 +1,3 @@
-Written against v0.3.5.
-
 By the end of this page you will have a post, a post category and a post tag created from the add-on's blueprints in the Control Panel.
 
 It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-posts#installation)) in a Statamic 6.35 or later site that has the `posts`, `post_categories` and `post_tags` collections, and that the host meets the requirement described in [Troubleshooting](Troubleshooting.md#a-collection-that-lists-its-blueprints-fails-with-undefined-array-key-0).

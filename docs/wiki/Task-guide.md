@@ -1,5 +1,3 @@
-Written against v0.3.5.
-
 List the posts filed under one category, or tagged with one tag, in an Antlers template.
 
 ## Steps
