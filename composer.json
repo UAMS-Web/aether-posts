@@ -63,7 +63,7 @@
         "spatie/laravel-pdf": "^2.14",
         "statamic/cms": "^6.35",
         "uams-web/aether-page-builder": ">=0.2 <1.0",
-        "uams-web/aether-shared": ">=0.4 <1.0"
+        "uams-web/aether-shared": ">=0.8 <1.0"
     },
     "require-dev": {
         "cweagans/composer-patches": "^2.0",

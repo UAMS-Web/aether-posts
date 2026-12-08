@@ -69,6 +69,25 @@ it('points each blueprint field at the shared field and resolves it with its typ
     'video intro' => ['video', 'intro', 'aether-shared::uamsweb_common.article', 'bard'],
     'video series' => ['video', 'series', 'aether-shared::uamsweb_common_video.series', 'terms'],
     'video boilerplate toggle' => ['video', 'series_boilerplate_display_query', 'aether-shared::uamsweb_common.true_false', 'true_false'],
+    ...(function (): array {
+        // The five status fields every post blueprint reaches (UAMS-Web/aether-posts#138)
+        $rows = [];
+        $types = [
+            'status_and_visibility' => 'select',
+            'date' => 'date',
+            'password_protected' => 'toggle',
+            'visibility_password' => 'text',
+            'is_password_hashed' => 'hidden',
+        ];
+
+        foreach (['audio', 'news_release', 'post', 'video'] as $blueprint) {
+            foreach ($types as $handle => $type) {
+                $rows["{$blueprint} {$handle}"] = [$blueprint, $handle, "aether-shared::uamsweb_common_status.{$handle}", $type];
+            }
+        }
+
+        return $rows;
+    })(),
 ]);
 
 it('resolves the add-on fieldset references to the shared field with its handle and type', function (string $fieldset, string $handle, string $type): void {
