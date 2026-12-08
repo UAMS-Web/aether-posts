@@ -1,5 +1,3 @@
-Written against v0.3.5.
-
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
 
 - [A collection that lists its blueprints fails with Undefined array key 0](#a-collection-that-lists-its-blueprints-fails-with-undefined-array-key-0)
