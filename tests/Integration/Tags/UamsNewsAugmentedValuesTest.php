@@ -8,6 +8,8 @@ use Statamic\Contracts\Query\Builder;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
 use Statamic\Fields\Field;
+use Statamic\Fields\LabeledValue;
+use Statamic\Fields\Value;
 use Statamic\Fieldtypes\Checkboxes;
 use Statamic\Fieldtypes\Entries;
 use UAMSWebAetherPosts\Services\Posts\NewsSyndicationQueryService;
@@ -133,3 +135,59 @@ it('executes the augmented multi-entries query builder for category', function (
 
     newsAugTag(['format' => 'grid', 'source_sites' => ['news'], 'category' => $augmented])->index();
 });
+
+it('reads the saved full layout and resolves the raw article picker once', function (): void {
+    $service = newsAugService();
+    $article = Entry::make();
+    $service->shouldReceive('findArticle')->with('featured-post')->once()->andReturn($article);
+    $service->shouldNotReceive('query');
+
+    $picker = Mockery::mock(Value::class);
+    $picker->shouldReceive('raw')->once()->andReturn(['featured-post']);
+    $picker->shouldNotReceive('value');
+
+    $tag = newsAugTag([
+        'format' => new LabeledValue('full', 'Full (1)'),
+        'article_from_context' => 'true',
+    ]);
+    $tag->setContext(['article_id' => $picker]);
+
+    expect($tag->index()['news_item'])->toBe([$article]);
+});
+
+it('honors saved feed layouts without touching the article picker', function (
+    string $format,
+    int $count,
+    int $expectedLimit,
+    bool $requireImage,
+): void {
+    $service = newsAugService();
+    $service->shouldReceive('resolveSiteHandles')->andReturn(['news']);
+    $service->shouldReceive('resolveCategoryLink')->andReturn(['name' => null, 'url' => null]);
+    $service->shouldReceive('query')
+        ->with(['news'], [], $expectedLimit, 1, $requireImage, $format)
+        ->once()
+        ->andReturn(collect());
+    $service->shouldNotReceive('findArticle');
+
+    $picker = Mockery::mock(Value::class);
+    $picker->shouldNotReceive('raw');
+    $picker->shouldNotReceive('value');
+
+    $tag = newsAugTag([
+        'format' => new LabeledValue($format, ucfirst($format)),
+        'count' => $count,
+        'offset' => 1,
+        'require_featured_image' => $requireImage,
+        'article_from_context' => 'true',
+    ]);
+    $tag->setContext(['article_id' => $picker]);
+
+    expect($tag->index()['no_results'])->toBeTrue();
+})->with([
+    'Cards uses four' => ['cards', 6, 4, false],
+    'Grid uses three' => ['grid', 6, 3, false],
+    'Side uses one and forwards the image filter' => ['side', 6, 1, true],
+    'Headlines uses the supplied count' => ['headlines', 2, 2, false],
+    'Excerpts uses the supplied count' => ['excerpts', 5, 5, false],
+]);

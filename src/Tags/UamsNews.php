@@ -48,7 +48,7 @@ class UamsNews extends Tags
 
         $service = app(NewsSyndicationQueryService::class);
 
-        $format = $this->stringParam($params, 'format');
+        $format = trim($this->optionValue($params['format'] ?? null) ?? '');
         $as = $this->stringParam($params, 'as');
         $as = $as !== '' ? $as : 'news_item';
 
@@ -56,7 +56,11 @@ class UamsNews extends Tags
         // `entries` picker; every other format renders a cross-site,
         // category-filtered, paged list.
         if ($format === 'full') {
-            $article = $service->findArticle($this->resolveArticleId($params['article_id'] ?? null));
+            $selection = $params['article_id'] ?? null;
+            if (! array_key_exists('article_id', $params) && $this->boolParam($params, 'article_from_context')) {
+                $selection = $this->context->raw('article_id');
+            }
+            $article = $service->findArticle($this->resolveArticleId($selection));
 
             return $this->result(
                 $as,
