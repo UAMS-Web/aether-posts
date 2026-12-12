@@ -41,4 +41,6 @@ The application log holds `NewsReleasePdfGenerator: failed to generate or store 
 
 ## Fixed
 
-Problems fixed in a release stay here, with the release that fixed them, instead of being deleted. None yet.
+### Full displays the news feed
+
+Before v0.3.6, the News tag could treat the saved Full setting as blank and return the news feed. Upgrade to v0.3.6 or later to display the selected published post. If the host overrides the News block template, check the override against the bundled template.
