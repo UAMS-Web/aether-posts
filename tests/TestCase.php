@@ -6,7 +6,9 @@ namespace UAMSWebAetherPosts\Tests;
 
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
+use Statamic\Addons\Manifest;
 use Statamic\Testing\AddonTestCase;
+use UAMSWeb\Aether\Fieldtypes\ServiceProvider as FieldtypesServiceProvider;
 use UAMSWebAetherPosts\ServiceProvider;
 
 /**
@@ -33,6 +35,17 @@ abstract class TestCase extends AddonTestCase
      * @var array<string, string> The collection file contents, keyed by collection handle.
      */
     public static array $bootCollections = [];
+
+    /**
+     * Whether the application boots with `uams-web/aether-fieldtypes` discovered as an add-on, the
+     * way a host has it, so its fieldtypes replace core's under the same handles.
+     *
+     * Add-on discovery happens while the application boots, so a test file sets this in
+     * `beforeAll()` and clears it in `afterAll()`, as with the collections above.
+     *
+     * @var bool Whether the host's fieldtype add-on is booted.
+     */
+    public static bool $bootFieldtypes = false;
 
     /**
      * The Stache stores whose files live under the test's own directory, with their sub-paths.
@@ -83,6 +96,22 @@ abstract class TestCase extends AddonTestCase
         // Let Statamic's test case configure the environment first
         parent::getEnvironmentSetUp($app);
 
+        // List the fieldtype add-on beside this one, as a host's add-on discovery does
+        if (self::$bootFieldtypes) {
+            $manifest = $app->make(Manifest::class);
+            $manifest->manifest = [
+                ...(array) $manifest->manifest,
+                'uams-web/aether-fieldtypes' => [
+                    'id' => 'uams-web/aether-fieldtypes',
+                    'slug' => null,
+                    'version' => 'dev-main',
+                    'namespace' => 'UAMSWeb\\Aether\\Fieldtypes',
+                    'autoload' => 'src/',
+                    'provider' => FieldtypesServiceProvider::class,
+                ],
+            ];
+        }
+
         // Keep the Stache's files in a directory of this test's own, so a test that saves content
         // writes nowhere else and no parallel worker reads or deletes another's
         $this->stacheDirectory = sys_get_temp_dir().'/aether-posts-stache-'.uniqid('', true);
@@ -101,6 +130,24 @@ abstract class TestCase extends AddonTestCase
         if ($path !== null) {
             $app['config']->set('cache.stores.outpost.path', $path);
         }
+    }
+
+    /**
+     * The providers the application registers, with the fieldtype add-on's when a test asks for it.
+     *
+     * @param  Application  $app  The application being configured.
+     * @return array<array-key, mixed> The provider class names.
+     */
+    #[\Override]
+    protected function getPackageProviders($app): array
+    {
+        $providers = parent::getPackageProviders($app);
+
+        if (self::$bootFieldtypes) {
+            $providers[] = FieldtypesServiceProvider::class;
+        }
+
+        return $providers;
     }
 
     /**
