@@ -78,15 +78,16 @@ The `content` field of the `post` and `news_release` blueprints is the `article_
 
 ### uams_news
 
-`{{ uams_news }}` queries the `posts` collection for the News block, across the selected source sites (`news`, the current site, or both), filtered by category and paged by count and offset. The `full` format resolves a single entry by article id instead.
+`{{ uams_news }}` queries the `posts` collection for the News block, across the selected source sites (`news`, the current site, or both), filtered by category and paged by count and offset. The `full` format resolves the selected published post without querying the news feed. Since v0.3.6, the tag reads the saved layout from the Statamic radio field.
 
 | Parameter | Effect |
 | --- | --- |
 | `format` | The block's format; `full` resolves one entry. |
 | `source_sites` | The sites to read from. |
 | `category` | Limits the posts to one category. |
-| `count`, `offset` | Page size and the number of posts to skip. |
-| `article_id` | The entry to resolve in the `full` format. |
+| `count`, `offset` | Maximum results and the number to skip. Cards, Grid, and Side-by-Side use fixed limits of four, three, and one. |
+| `article_id` | The post to resolve in the `full` format. |
+| `article_from_context` | When true, Full reads the saved article ID from the block if `article_id` was omitted. The bundled News block sets this flag. Since v0.3.6. |
 | `as` | The alias the entries are returned under. |
 
 It also returns `no_results`, `total_results`, and `category_name` and `category_url` for the "View the Full List" link.
