@@ -73,7 +73,7 @@ it('points each blueprint field at the shared field and resolves it with its typ
         // The five status fields every post blueprint reaches (UAMS-Web/aether-posts#138)
         $rows = [];
         $types = [
-            'status_and_visibility' => 'select',
+            'editors_only' => 'toggle',
             'date' => 'date',
             'password_protected' => 'toggle',
             'visibility_password' => 'text',
@@ -139,4 +139,20 @@ it('leaves no unprefixed reference to a shared fieldset in the add-on resources'
 
     // Control: the same match finds a reference that is unprefixed
     expect(preg_match('/^uamsweb_('.implode('|', SHARED_FIELDSETS).')(\.|$)/', 'uamsweb_common.true_false'))->toBe(1);
+});
+
+it('leaves no reference to a field the shared status fieldset no longer holds', function (): void {
+    // Read every file the add-on ships from its source, views and resources
+    $root = dirname(__DIR__, 3);
+    $found = [];
+    foreach (['src', 'resources/collection-blueprints', 'resources/fieldsets', 'resources/views'] as $directory) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$directory}", FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ($file instanceof SplFileInfo && preg_match('/status_and_visibility|date_scheduled/', (string) file_get_contents($file->getPathname())) === 1) {
+                $found[] = $file->getFilename();
+            }
+        }
+    }
+
+    // Expect no file to name either removed handle
+    expect($found)->toBe([]);
 });
