@@ -1,6 +1,6 @@
 What the add-on provides. It has no settings of its own: `config/aether-posts.php` holds no keys, and publishing it with `php artisan vendor:publish --tag=aether-posts-config` only places the file in the host.
 
-The add-on requires [`uams-web/aether-shared`](https://github.com/UAMS-Web/aether-shared) 0.8 or later (below 1.0), which holds the contracts the department hub tags read through, the helpers the news tags use and the shared status fields the post blueprints reference.
+The add-on requires [`uams-web/aether-shared`](https://github.com/UAMS-Web/aether-shared) 0.14 or later (below 1.0), which holds the contracts the department hub tags read through, the helpers the news tags use and the shared status fields the post blueprints reference.
 
 - [Blueprints](#blueprints)
 - [Fieldsets](#fieldsets)
