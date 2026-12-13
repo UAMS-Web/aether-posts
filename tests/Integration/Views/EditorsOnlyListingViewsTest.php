@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\View;
+use Illuminate\View\FileViewFinder;
+use Statamic\Entries\Collection as EntriesCollection;
+use Statamic\Entries\Entry;
+use Statamic\Facades\Blueprint;
+use Statamic\Facades\Collection as CollectionFacade;
+use Statamic\Facades\Entry as EntryFacade;
+
+/**
+ * The listings the add-on's own views build leave out Editors Only posts.
+ *
+ * @command  vendor/bin/pest tests/Integration/Views/EditorsOnlyListingViewsTest.php
+ */
+
+/** Save a post that names both archive fixtures, with the given toggle value. */
+function viewPost(string $id, ?bool $editorsOnly): void
+{
+    $data = ['title' => 'Post '.$id, 'post_categories' => ['cat'], 'post_tags' => ['tag']];
+
+    if ($editorsOnly !== null) {
+        $data['editors_only'] = $editorsOnly;
+    }
+
+    /** @var Entry $entry */
+    $entry = EntryFacade::make();
+    $entry->collection('posts');
+    $entry->id($id);
+    $entry->slug($id);
+    $entry->data($data);
+    $entry->date('2026-01-01');
+    $entry->saveQuietly();
+}
+
+beforeEach(function (): void {
+    /** @var EntriesCollection $posts */
+    $posts = CollectionFacade::make('posts');
+    $posts->dated(true);
+    $posts->save();
+    CollectionFacade::make('post_categories')->save();
+
+    // A blueprint of this test's own, in place of the add-on's, which imports the host's fieldsets
+    $blueprints = sys_get_temp_dir().'/aether-posts-views-blueprint-'.uniqid('', true);
+    mkdir($blueprints);
+    file_put_contents($blueprints.'/post.yaml', <<<'YAML'
+title: Post
+sections:
+  main:
+    display: Main
+    fields:
+      - { handle: title, field: { type: text } }
+      - { handle: editors_only, field: { type: toggle } }
+YAML);
+    Blueprint::addNamespace('collections.posts', $blueprints);
+
+    // The host supplies these partials; each stub prints only what the view passes to it
+    $stubs = sys_get_temp_dir().'/aether-posts-views-'.uniqid('', true);
+    $partials = [
+        'page_builder/components/container_row' => '{{ slot }}',
+        'posts/_card' => '[{{ title }}]',
+        'taxonomies/_term_archive' => '{{ slot }}',
+        'taxonomies/_term_archive_posts' => '{{ posts }}[{{ title }}]{{ /posts }}',
+    ];
+    foreach ($partials as $name => $template) {
+        $file = "{$stubs}/{$name}.antlers.html";
+        if (! is_dir(dirname($file))) {
+            mkdir(dirname($file), recursive: true);
+        }
+        file_put_contents($file, $template);
+    }
+    // The stubs are prepended last: the first location holding a partial wins
+    $finder = View::getFinder();
+    if (! $finder instanceof FileViewFinder) {
+        throw new RuntimeException('The view finder cannot prepend a location.');
+    }
+    $finder->prependLocation(dirname(__DIR__, 3).'/resources/views');
+    $finder->prependLocation($stubs);
+
+    viewPost('unset', null);
+    viewPost('off', false);
+    viewPost('on', true);
+});
+
+it('leaves an Editors Only post out of a listing view', function (string $view, string $id): void {
+    /** @var view-string $view */
+    $html = View::make($view, ['id' => $id])->render();
+
+    expect($html)->toContain('[Post unset]')
+        ->toContain('[Post off]')
+        ->not->toContain('Post on');
+})->with([
+    'posts listing' => ['aether-posts::posts._listing', ''],
+    'category archive' => ['aether-posts::post_categories.show', 'cat'],
+    'tag archive' => ['aether-posts::post_tags.show', 'tag'],
+]);
+
+it('leaves an Editors Only post out of the hand-picked related posts', function (): void {
+    $related = [EntryFacade::find('unset'), EntryFacade::find('off'), EntryFacade::find('on')];
+
+    /** @var view-string $view */
+    $view = 'aether-posts::posts.components._curation';
+    $html = View::make($view, ['related_posts' => $related])->render();
+
+    expect($html)->toContain('Post unset')
+        ->toContain('Post off')
+        ->not->toContain('Post on');
+});
+
+it('renders no related section when every pick is Editors Only', function (): void {
+    /** @var view-string $view */
+    $view = 'aether-posts::posts.components._curation';
+
+    $html = View::make($view, ['related_posts' => [EntryFacade::find('on')]])->render();
+
+    expect($html)->not->toContain('Related Stories')
+        ->not->toContain('Post on');
+});

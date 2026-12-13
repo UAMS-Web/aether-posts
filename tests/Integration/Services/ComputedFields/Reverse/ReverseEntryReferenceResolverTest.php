@@ -392,3 +392,16 @@ it('keeps reverses apart whose collection and field handles join to the same tex
     expect(reverseRefSlugs($resolver->resolve('zz_a', 'b_c', $targetId)))->toBe([REVERSE_REF_PREFIX.'joined-hit'])
         ->and(reverseRefSlugs($resolver->resolve('zz_a_b', 'c', $targetId)))->toBe([]);
 });
+
+it('leaves an Editors Only entry out of the published reverse', function (): void {
+    reverseRefMakeEntry(REVERSE_REF_COLLECTION_A, 'open', 'target');
+    $hidden = reverseRefMakeEntry(REVERSE_REF_COLLECTION_A, 'hidden', 'target');
+    $hidden->set('editors_only', true);
+    $hidden->save();
+    Blink::flush();
+    $resolver = new ReverseEntryReferenceResolver;
+
+    expect($resolver->resolve(REVERSE_REF_COLLECTION_A, REVERSE_REF_PROBE_FIELD, 'target')->map->slug()->all())
+        ->toBe([REVERSE_REF_PREFIX.'open'])
+        ->and($resolver->resolve(REVERSE_REF_COLLECTION_A, REVERSE_REF_PROBE_FIELD, 'target', false))->toHaveCount(2);
+});

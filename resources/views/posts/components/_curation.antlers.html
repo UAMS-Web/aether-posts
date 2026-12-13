@@ -12,13 +12,16 @@
 	</div>
 {{ /if }}
 
-{{ if related_posts }}
+{{# Editors Only picks are dropped first, so a list of nothing else renders no section. #}}
+{{ shown_related = {related_posts} where (editors_only != true) }}
+
+{{ if shown_related }}
 	<aside class="post-related" aria-label="Related stories">
 		<h2 class="h4">Related Stories</h2>
 		<ul>
-			{{ related_posts }}
+			{{ shown_related }}
 				<li><a href="{{ url }}">{{ title }}</a></li>
-			{{ /related_posts }}
+			{{ /shown_related }}
 		</ul>
 	</aside>
 {{ /if }}

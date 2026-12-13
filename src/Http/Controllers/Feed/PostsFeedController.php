@@ -30,7 +30,7 @@ use XMLWriter;
  *
  * `whereStatus('published')` excludes draft entries and, because the `posts`
  * collection sets `date_behavior.future: private`, scheduled/future-dated ones.
- * A `private` or password-protected post is still `published`, so the query also
+ * An "Editors Only" or password-protected post is still `published`, so the query also
  * applies the public-URL gate the host's XML sitemap applies: neither may be
  * syndicated, since the host's entry protection 404s or password-gates the linked
  * page for every feed reader.
@@ -165,13 +165,13 @@ final class PostsFeedController
         // Excludes draft + scheduled/future (the collection's future date_behavior
         // is private), so the feed carries only publicly-live posts.
         $query->whereStatus('published');
-        // A `private` or password-protected post is published too, so the status
+        // An "Editors Only" or password-protected post is published too, so the status
         // check alone would syndicate its title, URL and excerpt. Apply the same
         // gate the host's XML sitemap applies as query conditions, so the cap below counts
         // only entries the feed may carry. The Stache resolves both columns with
         // `value()`, so a localization reads its origin's gate fields, as the
         // host's search scope relies on.
-        $query->where('status_and_visibility', '!=', 'private');
+        $query->where('editors_only', '!=', true);
         $query->where('password_protected', '!=', true);
         $query->orderBy('date', 'desc');
         $query->limit(self::MAX_ITEMS);

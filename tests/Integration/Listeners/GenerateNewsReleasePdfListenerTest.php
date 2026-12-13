@@ -32,6 +32,7 @@ it('invokes the generator for a published news_release entry', function (): void
     $entry->shouldReceive('root')->andReturnSelf();
     // Publicly live entry → the listener generates its PDF.
     $entry->shouldReceive('status')->andReturn('published');
+    $entry->shouldReceive('value')->with('editors_only')->andReturnNull();
 
     // Replace the generator with a mock expecting one sync call.
     $generator = Mockery::mock(NewsReleasePdfGenerator::class);

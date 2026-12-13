@@ -33,6 +33,7 @@
 	query_scope="posts_in_post_category_by_slug|posts_in_post_tag_by_slug"
 	category_slug="{{ $filter_category }}"
 	tag_slug="{{ $filter_tag }}"
+	editors_only:not="true"
 	sort="date:desc"
 	:paginate="$per_page"
 	as="posts"

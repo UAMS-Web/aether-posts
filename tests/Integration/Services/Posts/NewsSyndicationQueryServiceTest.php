@@ -515,3 +515,22 @@ it('leaves out a title that is not text and a URL the category does not have', f
 
     expect(nsqService()->resolveCategoryLink(['cat-titled']))->toBe(['name' => 'Titled', 'url' => null]);
 });
+
+// ---------------------------------------------------------------------------
+// Editors Only
+// ---------------------------------------------------------------------------
+
+it('leaves an Editors Only post out of every listing', function (): void {
+    nsqPost('unset', '2026-01-01');
+    nsqPost('off', '2026-01-02', ['editors_only' => false]);
+    nsqPost('on', '2026-01-03', ['editors_only' => true]);
+    $service = nsqService();
+    $listed = ['off', 'unset'];
+
+    expect(nsqIds($service->query(['news'], [], 0, 0)))->toBe($listed)
+        ->and(nsqIds($service->paginateArchive(['news'], [], [], [], 10, 1)->items()))->toBe($listed)
+        ->and(nsqIds($service->queryLead(['news'], [], 0)))->toBe($listed)
+        ->and(nsqIds($service->queryTypeSection(['news'], [], 'post', 0, 0)))->toBe($listed)
+        ->and($service->findArticle('on'))->toBeNull()
+        ->and($service->findArticle('off')?->id())->toBe('off');
+});

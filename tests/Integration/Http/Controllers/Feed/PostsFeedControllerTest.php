@@ -19,7 +19,7 @@ use UAMSWebAetherPosts\Http\Controllers\Feed\PostsFeedController;
  * per-site route registration is covered separately in PostsFeedRouteTest). This exercises the real published
  * status, future-date, site-scope, date-order, and 10-item cap paths against the
  * `whereStatus('published')` query, and the pinned excerpt-only output (UAMS-Web/uams-statamic-archive#185/UAMS-Web/uams-statamic-archive#186).
- * It also pins the public-URL gate: a `private` or password-protected post is
+ * It also pins the public-URL gate: an "Editors Only" or password-protected post is
  * published too, so the status query alone syndicated its title, URL and excerpt.
  *
  * @command  vendor/bin/pest tests/Integration/Http/Controllers/Feed/PostsFeedControllerTest.php
@@ -28,16 +28,16 @@ covers(PostsFeedController::class);
 
 /**
  * Persist a fixture post (bypassing listeners) on a site with a date, status, and
- * excerpt: the dimensions the feed filters/orders on. `$status` is the
- * `status_and_visibility` value and `$passwordProtected` the toggle; both are
+ * excerpt: the dimensions the feed filters/orders on. `$editorsOnly` is the
+ * `editors_only` toggle and `$passwordProtected` the password one; both are
  * left unset (as a legacy post stores them) unless given.
  */
-function feedPost(string $id, string $site, string $date, bool $published, string $excerpt = '', ?string $status = null, ?bool $passwordProtected = null): void
+function feedPost(string $id, string $site, string $date, bool $published, string $excerpt = '', ?bool $editorsOnly = null, ?bool $passwordProtected = null): void
 {
     $data = ['title' => 'Post '.$id, 'excerpt' => $excerpt];
 
-    if ($status !== null) {
-        $data['status_and_visibility'] = $status;
+    if ($editorsOnly !== null) {
+        $data['editors_only'] = $editorsOnly;
     }
 
     if ($passwordProtected !== null) {
@@ -121,7 +121,7 @@ sections:
     fields:
       - { handle: title, field: { type: text } }
       - { handle: excerpt, field: { type: text } }
-      - { handle: status_and_visibility, field: { type: select } }
+      - { handle: editors_only, field: { type: toggle } }
       - { handle: password_protected, field: { type: toggle } }
 YAML);
     Blueprint::addNamespace('collections.posts', $directory);
@@ -180,11 +180,11 @@ it('excludes scheduled (future-dated) posts', function (): void {
     expect($titles)->not->toContain('Post scheduled');
 });
 
-it('excludes private posts', function (): void {
-    // A `private` post is published (the host maps it live), so
-    // only the gate keeps it out; the host 404s its URL for every reader.
-    feedPost('public', 'default', '2024-05-01', true, 'Public summary.', status: 'published');
-    feedPost('hidden', 'default', '2024-06-01', true, 'Restricted summary.', status: 'private');
+it('excludes Editors Only posts', function (): void {
+    // An Editors Only post is published, so only the gate keeps it out; the
+    // host serves its URL to editors and site admins alone.
+    feedPost('public', 'default', '2024-05-01', true, 'Public summary.', editorsOnly: false);
+    feedPost('hidden', 'default', '2024-06-01', true, 'Restricted summary.', editorsOnly: true);
 
     $body = renderFeed('default');
     $titles = feedItemTitles($body);
@@ -193,6 +193,12 @@ it('excludes private posts', function (): void {
     expect($titles)->not->toContain('Post hidden');
     expect($body)->not->toContain('Restricted summary.');
     expect($body)->not->toContain('/hidden');
+});
+
+it('keeps a post that stores no Editors Only value', function (): void {
+    feedPost('unset', 'default', '2024-05-01', true);
+
+    expect(feedItemTitles(renderFeed('default')))->toBe(['Post unset']);
 });
 
 it('excludes password-protected posts', function (): void {
@@ -209,14 +215,14 @@ it('excludes password-protected posts', function (): void {
 });
 
 it('fills the 10-item cap from public posts only', function (): void {
-    // 10 public posts, then 2 newer private and 2 newer password-protected ones.
+    // 10 public posts, then 2 newer Editors Only and 2 newer password-protected ones.
     // The gate runs in the query, so the non-public posts neither appear nor
     // displace the oldest public ones from the cap.
     foreach (range(1, 10) as $n) {
-        feedPost(sprintf('pub%02d', $n), 'default', sprintf('2024-%02d-01', $n), true, status: 'published');
+        feedPost(sprintf('pub%02d', $n), 'default', sprintf('2024-%02d-01', $n), true, editorsOnly: false);
     }
-    feedPost('priv1', 'default', '2025-01-01', true, status: 'private');
-    feedPost('priv2', 'default', '2025-02-01', true, status: 'private');
+    feedPost('priv1', 'default', '2025-01-01', true, editorsOnly: true);
+    feedPost('priv2', 'default', '2025-02-01', true, editorsOnly: true);
     feedPost('lock1', 'default', '2025-03-01', true, passwordProtected: true);
     feedPost('lock2', 'default', '2025-04-01', true, passwordProtected: true);
 
