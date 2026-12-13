@@ -229,7 +229,8 @@ class NewsSpringboardService
     private static function defaultSectionTypes(): array
     {
         // The items of a multi-line array hold no executable line of their own, so coverage reports
-        // each as untested although NewsSpringboardServiceTest pins every type, heading and count.
+        // each as untested although NewsSpringboardServiceTest pins every type and heading. A removed
+        // `count` cannot be told apart, since a section without one gets DEFAULT_COUNT, also 4.
         // @pest-mutate-ignore: RemoveArrayItem
         return [
             ['type' => 'post', 'heading' => 'News', 'count' => 4],

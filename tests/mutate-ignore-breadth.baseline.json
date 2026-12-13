@@ -1,0 +1,34 @@
+{
+    "findings": [
+        {
+            "path": "src/ServiceProvider.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=4"
+        },
+        {
+            "path": "src/ServiceProvider.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=4"
+        },
+        {
+            "path": "src/Services/Posts/NewsSpringboardService.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=16"
+        },
+        {
+            "path": "src/Services/Posts/NewsSyndicationQueryService.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=4"
+        },
+        {
+            "path": "src/Tags/NewsArchive.php",
+            "marker": "// @pest-mutate-ignore: DecrementInteger",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "DecrementInteger=2"
+        }
+    ]
+}
