@@ -70,8 +70,8 @@ class ServiceProvider extends AddonServiceProvider
      *
      * @var array<class-string, list<class-string>>
      */
-    // A property default holds no executable line, so coverage reports each item as uncovered
-    // although the listener tests pin both registrations through the event dispatcher.
+    // Statamic also registers these from `src/Listeners` by each `handle()` parameter type, so no
+    // test can tell an item removed from this default while discovery finds the same listener.
     // @pest-mutate-ignore: RemoveArrayItem
     protected $listen = [
         EntrySaved::class => [GenerateNewsReleasePdf::class],
