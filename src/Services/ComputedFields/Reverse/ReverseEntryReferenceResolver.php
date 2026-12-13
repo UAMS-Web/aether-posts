@@ -224,6 +224,8 @@ class ReverseEntryReferenceResolver
 
         if ($publishedOnly) {
             $query->whereStatus('published');
+            // An Editors Only entry is not part of the public reverse either
+            $query->where('editors_only', '!=', true);
         }
 
         /** @var EntryCollection<int, Entry> $candidates */

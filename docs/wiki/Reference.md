@@ -189,7 +189,7 @@ Added after the host's views, so a copy of one in the host's `resources/views` w
 Query the posts under a category from its archive template:
 
 ```antlers
-{{ collection:posts query_scope="posts_in_post_category" category="{{ id }}" }}
+{{ collection:posts query_scope="posts_in_post_category" category="{{ id }}" editors_only:not="true" }}
   {{ title }}
 {{ /collection:posts }}
 ```

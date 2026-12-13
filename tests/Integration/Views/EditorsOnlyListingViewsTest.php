@@ -108,3 +108,13 @@ it('leaves an Editors Only post out of the hand-picked related posts', function 
         ->toContain('Post off')
         ->not->toContain('Post on');
 });
+
+it('renders no related section when every pick is Editors Only', function (): void {
+    /** @var view-string $view */
+    $view = 'aether-posts::posts.components._curation';
+
+    $html = View::make($view, ['related_posts' => [EntryFacade::find('on')]])->render();
+
+    expect($html)->not->toContain('Related Stories')
+        ->not->toContain('Post on');
+});

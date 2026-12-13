@@ -23,10 +23,11 @@ uses(MockeryPHPUnitIntegration::class);
  * InitiatorStack resolves $entry->root()->id()). Concrete class because the
  * generator's typed methods require Statamic\Entries\Entry.
  */
-function newsReleasePdfEntryWithStatus(string $status): Entry
+function newsReleasePdfEntryWithStatus(string $status, ?bool $editorsOnly = null): Entry
 {
     $entry = Mockery::mock(ConcreteEntry::class);
     $entry->shouldReceive('status')->andReturn($status);
+    $entry->shouldReceive('value')->with('editors_only')->andReturn($editorsOnly);
     $entry->shouldReceive('id')->andReturn('entry-1');
     $entry->shouldReceive('root')->andReturnSelf();
 
@@ -70,6 +71,17 @@ it('generates the PDF for a published entry', function (): void {
     $generator->shouldReceive('appliesTo')->with($entry)->andReturn(true);
     $generator->shouldReceive('syncPdfForEntry')->with($entry)->once();
     $generator->shouldReceive('removePdfForEntry')->never();
+
+    (new GenerateNewsReleasePdf)->handle(new EntrySaved($entry));
+});
+
+it('removes any existing PDF for a published Editors Only release', function (): void {
+    $entry = newsReleasePdfEntryWithStatus('published', true);
+
+    $generator = newsReleasePdfFakeGenerator();
+    $generator->shouldReceive('appliesTo')->with($entry)->andReturn(true);
+    $generator->shouldReceive('removePdfForEntry')->with($entry)->once();
+    $generator->shouldReceive('syncPdfForEntry')->never();
 
     (new GenerateNewsReleasePdf)->handle(new EntrySaved($entry));
 });
