@@ -71,6 +71,10 @@ class NewsSyndicationQueryService
     // @pest-mutate-ignore: RemoveArrayItem
     public const array POST_BLUEPRINTS = ['post', 'audio', 'video', 'news_release'];
 
+    // Every listing query leaves out Editors Only posts for every reader, as the
+    // feed does: a listing page can be statically cached, so one rendered for an
+    // editor would otherwise be served to everyone.
+
     /**
      * Resolve the source-site selector — which may contain the `current` token
      * alongside concrete handles such as `news` — to a de-duplicated list of
@@ -155,6 +159,7 @@ class NewsSyndicationQueryService
         $query->where('collection', self::COLLECTION);
         $query->whereIn('site', $siteHandles);
         $query->whereStatus('published');
+        $query->where('editors_only', '!=', true);
 
         // Filter by the selected categories — and their descendants — when
         // provided. A post references its categories as `post_categories`
@@ -263,6 +268,7 @@ class NewsSyndicationQueryService
         $query->where('collection', self::COLLECTION);
         $query->whereIn('site', $siteHandles);
         $query->whereStatus('published');
+        $query->where('editors_only', '!=', true);
 
         // Type axis: restrict to the requested post blueprints when given.
         if ($blueprints !== []) {
@@ -331,6 +337,7 @@ class NewsSyndicationQueryService
         $query->where('collection', self::COLLECTION);
         $query->whereIn('site', $siteHandles);
         $query->whereStatus('published');
+        $query->where('editors_only', '!=', true);
 
         $targetIds = $this->expandWithDescendants($categoryIds);
         if ($targetIds !== []) {
@@ -391,6 +398,7 @@ class NewsSyndicationQueryService
         $query->where('collection', self::COLLECTION);
         $query->whereIn('site', $siteHandles);
         $query->whereStatus('published');
+        $query->where('editors_only', '!=', true);
         $query->where('blueprint', $blueprint);
 
         if ($organizationIds !== []) {
@@ -491,11 +499,12 @@ class NewsSyndicationQueryService
         $entry = EntryFacade::find(trim($articleId));
 
         // Only surface a published posts entry — never a draft, a scheduled or
-        // expired entry, or an entry from a different collection.
+        // expired entry, an Editors Only one, or an entry from a different collection.
         if (
             ! $entry instanceof Entry
             || $entry->collectionHandle() !== self::COLLECTION
             || $entry->status() !== 'published'
+            || $entry->value('editors_only') === true
         ) {
             return null;
         }

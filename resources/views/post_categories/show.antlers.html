@@ -32,7 +32,7 @@
 	{{ /collection:post_categories }}
 
 	{{# This category's posts, newest first, via the entries reference. #}}
-	{{ collection:posts query_scope="posts_in_post_category" category="{{ id }}" sort="date:desc" paginate="10" as="posts" }}
+	{{ collection:posts query_scope="posts_in_post_category" category="{{ id }}" editors_only:not="true" sort="date:desc" paginate="10" as="posts" }}
 		{{ partial:taxonomies/term_archive_posts }}
 	{{ /collection:posts }}
 {{ /partial:taxonomies/term_archive }}
