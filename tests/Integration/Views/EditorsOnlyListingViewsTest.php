@@ -123,7 +123,6 @@ it('renders no related section, and does not fail, without related posts', funct
     /** @var view-string $view */
     $view = 'aether-posts::posts.components._curation';
     /** @var array<string, mixed> $data */
-
     expect(View::make($view, $data)->render())->not->toContain('Related Stories');
 })->with([
     'no key' => [[]],
