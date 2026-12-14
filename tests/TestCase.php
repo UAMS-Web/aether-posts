@@ -135,12 +135,25 @@ abstract class TestCase extends AddonTestCase
     /**
      * The providers the application registers, with the fieldtype add-on's when a test asks for it.
      *
+     * This method also gives each parallel worker its own add-on manifest. Testbench gives each
+     * worker its own `services.php` and `packages.php` but not Statamic's `addons.php`, and on
+     * Windows two workers rewriting that file at once can fail with "Access is denied"
+     * (UAMS-Web/aether-logo-list#89). Statamic reads `STATAMIC_ADDONS_CACHE` when its provider
+     * registers, so it is set here, which Testbench calls before registering providers;
+     * `getEnvironmentSetUp()` runs after they have registered.
+     *
      * @param  Application  $app  The application being configured.
      * @return array<array-key, mixed> The provider class names.
      */
     #[\Override]
     protected function getPackageProviders($app): array
     {
+        // Point Statamic's add-on manifest at this worker's file, if any
+        $manifest = self::addonsCachePath($_SERVER['TEST_TOKEN'] ?? null);
+        if ($manifest !== null) {
+            $_SERVER['STATAMIC_ADDONS_CACHE'] = $manifest;
+        }
+
         $providers = parent::getPackageProviders($app);
 
         if (self::$bootFieldtypes) {
@@ -172,6 +185,18 @@ abstract class TestCase extends AddonTestCase
     public static function outpostCachePath(mixed $token): ?string
     {
         return is_string($token) || is_int($token) ? storage_path("framework/cache/outpost-data-{$token}") : null;
+    }
+
+    /**
+     * The add-on manifest path for a parallel worker token, relative to the application's base
+     * path, or null outside a parallel run.
+     *
+     * @param  mixed  $token  The parallel worker token, or null outside a parallel run.
+     * @return ?string The worker's manifest path, or null without a usable token.
+     */
+    public static function addonsCachePath(mixed $token): ?string
+    {
+        return is_string($token) || is_int($token) ? "bootstrap/cache/test_{$token}_addons.php" : null;
     }
 
     /**
