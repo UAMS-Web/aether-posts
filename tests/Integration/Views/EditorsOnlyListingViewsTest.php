@@ -118,3 +118,15 @@ it('renders no related section when every pick is Editors Only', function (): vo
     expect($html)->not->toContain('Related Stories')
         ->not->toContain('Post on');
 });
+
+it('renders no related section, and does not fail, without related posts', function (array $data): void {
+    /** @var view-string $view */
+    $view = 'aether-posts::posts.components._curation';
+    /** @var array<string, mixed> $data */
+    expect(View::make($view, $data)->render())->not->toContain('Related Stories');
+})->with([
+    'no key' => [[]],
+    'null' => [['related_posts' => null]],
+    'empty string' => [['related_posts' => '']],
+    'empty list' => [['related_posts' => []]],
+]);
