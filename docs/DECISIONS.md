@@ -10,7 +10,7 @@ See the [`design-decision-forks`](../.claude/rules/design-decision-forks.md) rul
 
 ## How to add an entry
 
-Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
+Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `.claude/skills/decision-log/scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
 
 ```markdown
 ## YYYY-MM-DD: <short decision title> (<#issue or area>)
@@ -106,3 +106,11 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Using `resolvePeople()` as the contract stands, which ships a change nobody reviewed to the people zone. Leaving `department_hub` in the site, which stalls the last slice of UAMS-Web/aether-posts#7 for a method the contract can carry.
 
 **Companion.** `UAMS-Web/aether-posts#53`, `UAMS-Web/aether-shared#44`, `UAMS-Web/aether-people#232`, `UAMS-Web/aether-posts#55`, `UAMS-Web/aether-posts#7`.
+
+## 2026-12-14: The `statamic/cms` floor is `^6.43.2` (UAMS-Web/aether-posts#182)
+
+**Decision.** `composer.json` requires `statamic/cms` `^6.43.2`. The repository owner decided it for every repository.
+
+**Why.** `uams-web/patches-statamic-cms` pins one exact 6.43 release, and the version in use is on the 6.43 or later line, so the older releases `^6.35` allowed were never tested.
+
+**Rejected.** Keeping `^6.35`, which promises releases nothing tests.

@@ -2,14 +2,15 @@ name: CI
 
 # This workflow calls the shared job chain in UAMS-Web/uams-ci-workflows and adds the jobs that
 # chain does not provide, plus the one job a ruleset requires, `CI`. The chain (Composer validate,
-# synced files, no-emoji, aggregate-needs, Pint, Rector, PHPStan, mutate-ignore, mutate, Pest) lives
-# in that repository; its checks report as `checks / <job name> (<operating system>)`. The
+# synced files, no-emoji, aggregate-needs, Pint, Rector, PHPStan, mutate-ignore, mutate, Pest, and the Vite
+# build) lives in that repository; its checks report as `checks / <job name> (<operating system>)`. The
 # `.claude/skills/code-quality/templates/ci.yml` template in UAMS-Web/uams-claude-skills is the
 # form this file adopts (UAMS-Web/uams-claude-skills#492). The jobs below the call are this
 # repository's own: they are not in the chain, so they stay here as plain jobs.
 #
 # THE PIN. `uses:` names a release tag of the reusable workflow, never a branch, so a change to
-# the chain reaches this repository only when the tag here moves. Dependabot does not move it.
+# the chain reaches this repository only when the tag here moves. Dependabot proposes the move:
+# `.github/dependabot.yml` ignores only the `pr-body-checks.yml` pin.
 # THE MUTATION PASS. The call passes no `mutate` input, so the chain's `mutate` job runs. It is
 # scoped by `mutate-paths` to the classes that have met the bar: `PostsReadingMetricsService`
 # (UAMS-Web/aether-posts#86), then each class whose "Cover `<class>` to mutation-clean" ticket
@@ -61,9 +62,11 @@ on:
   schedule:
     - cron: '17 6 * * 1'
 
-# A new push to a pull request cancels that pull request's stale run.
+# A new push to a pull request cancels that pull request's stale run. Every other run has a group
+# of its own, so a newer push to `main` cannot cancel an older commit's pending run, which would
+# leave that commit with no completed run to release from.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -77,6 +80,22 @@ jobs:
     if: vars.RUN_REMOTE_CI != 'false'
     with:
       linux-only: true
+      # The built files are committed, because a Composer install does not run npm. A fresh build
+      # that differs from what is committed, an untracked file included, means the sources changed
+      # without a rebuild. The chain runs the command through `bash -c`, so it sets `-e` itself.
+      vite-build: true
+      vite-build-command: |
+        set -e
+        npm run build
+        changes=$(git status --porcelain -- resources/dist)
+        if [ -n "$changes" ]; then
+          echo "$changes"
+          echo "::error::resources/dist differs from a fresh build. Run npm run build and commit the result."
+          exit 1
+        fi
+      # Node 22 bundles npm 10.9.x, below the `engines.npm` floor that `.npmrc`'s engine-strict
+      # enforces, so `npm ci` refuses to run without this.
+      npm-version: '^11.10.0'
       # The classes held to the mutation bar; see THE MUTATION PASS in the header.
       mutate-paths: src/Services/Posts/PostsReadingMetricsService.php src/Services/Posts/NewsSyndicationQueryService.php src/Services/Posts/NewsSpringboardService.php src/Services/ComputedFields/Reverse/ReverseEntryReferenceResolver.php src/Support/Statamic/NewsSectionGrid.php src/Tags/PostsCategoryLinkUrl.php src/Tags/NewsHome.php src/Scopes/PostsInPostTagBySlug.php src/ServiceProvider.php src/Support/Statamic/AugmentedEntryIds.php src/Scopes/PostsInPostTag.php src/Services/ComputedFields/Registration/PostsReverseReferenceComputedsRegistrar.php
 
@@ -95,8 +114,7 @@ jobs:
           node-version: '22'
 
       # Fails, naming the two entries, when docs/DECISIONS.md is out of order.
-      - run: node scripts/check-decision-log-order.mjs
-
+      - run: node .claude/skills/decision-log/scripts/check-decision-log-order.mjs
 
   audit:
     name: Composer audit (locked packages)
@@ -167,37 +185,6 @@ jobs:
       - run: npm ci
       - run: npm run test:scripts
 
-  built-assets:
-    name: Built assets (resources/dist matches source)
-    runs-on: ubuntu-latest
-    # Budget kill-switch: see the RUN_REMOTE_CI note in the header.
-    if: vars.RUN_REMOTE_CI != 'false'
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-
-      - name: Pin npm to the engines floor
-        run: npm install -g npm@^11.10.0
-
-      - run: npm ci
-
-      # The built files are committed, because a Composer install does not run npm. A fresh
-      # build that differs from what is committed means the sources changed without a rebuild.
-      - run: npm run build
-      - name: Fail if the committed build is out of date
-        run: |
-          changes=$(git status --porcelain -- resources/dist)
-          if [ -n "$changes" ]; then
-            echo "$changes"
-            echo "::error::resources/dist differs from a fresh build. Run npm run build and commit the result."
-            exit 1
-          fi
-
   parallel-safe:
     name: Parallel-safe tests (no shared state)
     runs-on: ubuntu-latest
@@ -221,12 +208,12 @@ jobs:
   #   - php85: the locked dependencies on PHP 8.5.
   # The lowest bound is derived from the constraint in `composer.json`, never written here, so
   # raising the floor (when code starts to need a newer `statamic/cms` API) moves this leg with it.
-  # Check names carry no version number for the same reason: the ruleset's list stays stable.
+  # Check names carry no version number, so they stay the same when the floor moves.
   # Only the `statamic/cms` dependency closure is lowered; the dev tooling stays locked. The
   # update rewrites `composer.lock` in the runner only.
   # Two jobs rather than one matrix job: a job skipped by the RUN_REMOTE_CI gate is skipped before
-  # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})` and
-  # the two required checks below would never report. Each job's `name:` is a required check.
+  # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})`.
+  # Neither name is a required check; the `CI` job below needs both.
   compatibility-lowest:
     name: Compatibility (lowest statamic/cms)
     runs-on: ubuntu-latest
@@ -272,7 +259,7 @@ jobs:
   # otherwise fail on those skips and block every merge, where the switch means "nothing ran".
   ci:
     name: CI
-    needs: [checks, decision-log, audit, spell, scripts, built-assets, parallel-safe, compatibility-lowest, compatibility-php85]
+    needs: [checks, decision-log, audit, spell, scripts, parallel-safe, compatibility-lowest, compatibility-php85]
     if: always() && vars.RUN_REMOTE_CI != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 5
