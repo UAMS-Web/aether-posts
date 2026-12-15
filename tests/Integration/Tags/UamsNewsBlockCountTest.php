@@ -7,6 +7,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\View;
 use Statamic\Entries\Collection as EntriesCollection;
 use Statamic\Entries\Entry;
+use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\Site;
@@ -127,6 +128,14 @@ beforeEach(function (): void {
         $collection->save();
     }
 
+    $this->viewDirectory = nbcViews();
+
+    // A post blueprint of this test's own, in place of the add-on's, which imports the host's fieldsets
+    $blueprints = $this->viewDirectory.'/blueprints';
+    mkdir($blueprints);
+    file_put_contents("{$blueprints}/post.yaml", "title: Post\nsections:\n  main:\n    display: Main\n    fields:\n      - { handle: title, field: { type: text } }\n");
+    Blueprint::addNamespace('collections.posts', $blueprints);
+
     // Eight posts, the newest first: p1, p2, and so on
     foreach (range(1, 8) as $number) {
         /** @var Entry $post */
@@ -135,12 +144,11 @@ beforeEach(function (): void {
         $post->id("p{$number}");
         $post->slug("p{$number}");
         $post->locale('news');
+        $post->blueprint('post');
         $post->date(Carbon::parse('2026-01-'.(20 - $number)));
         $post->data(['title' => "Post p{$number}"]);
         $post->saveQuietly();
     }
-
-    $this->viewDirectory = nbcViews();
 });
 
 afterEach(function (): void {
