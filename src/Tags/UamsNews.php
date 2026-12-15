@@ -9,6 +9,7 @@ use Statamic\Entries\Entry;
 use Statamic\Facades\Site;
 use Statamic\Fields\LabeledValue;
 use Statamic\Sites\Site as SiteModel;
+use Statamic\Structures\Page;
 use Statamic\Tags\Parameters;
 use Statamic\Tags\Tags;
 use Statamic\Taxonomies\LocalizedTerm;
@@ -249,6 +250,11 @@ class UamsNews extends Tags
     private function savedBlock(string $id): ?array
     {
         $page = $this->context->raw('page');
+
+        // A request for a page in a tree puts a `Page` here, which wraps the entry
+        if ($page instanceof Page) {
+            $page = $page->entry();
+        }
 
         if ($id === '' || ! $page instanceof Entry && ! $page instanceof LocalizedTerm) {
             return null;
