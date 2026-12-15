@@ -78,7 +78,7 @@ The `content` field of the `post` and `news_release` blueprints is the `article_
 
 ### uams_news
 
-`{{ uams_news }}` queries the `posts` collection for the News block, across the selected source sites (`news`, the current site, or both), filtered by category and paged by count and offset. The `full` format resolves the selected published post without querying the news feed. Since v0.3.6, the tag reads the saved layout from the Statamic radio field.
+`{{ uams_news }}` queries the `posts` collection for the News block, across the selected source sites (`news`, the current site, or both), filtered by category and paged by count and offset. The `full` format resolves the selected published post without querying the news feed. Since v0.3.6, the tag reads the saved layout from the Statamic radio field. Since v0.4.1, a News block passes its set id as `block_id`, and the tag reads the saved count from that set on the current page, because the page builder loop replaces `count` with the block's position. When the page holds no such block, the `count` parameter applies.
 
 | Parameter | Effect |
 | --- | --- |
