@@ -11,7 +11,9 @@ use Statamic\Fields\LabeledValue;
 use Statamic\Sites\Site as SiteModel;
 use Statamic\Tags\Parameters;
 use Statamic\Tags\Tags;
+use Statamic\Taxonomies\LocalizedTerm;
 use UAMSWeb\Aether\Shared\Tags\TagParam;
+use UAMSWebAetherPosts\ServiceProvider;
 use UAMSWebAetherPosts\Services\Posts\NewsSyndicationQueryService;
 use UAMSWebAetherPosts\Support\Statamic\AugmentedEntryIds;
 
@@ -29,7 +31,7 @@ use UAMSWebAetherPosts\Support\Statamic\AugmentedEntryIds;
  *
  * Usage:
  *   {{ uams_news :format="format" :source_sites="source_sites" :category="category"
- *      :count="count" :offset="offset" :article_id="article_id" as="news_item" }}
+ *      :count="count" :offset="offset" :article_id="article_id" :block_id="id" as="news_item" }}
  *     {{ if no_results }} ... {{ else }} {{ news_item }} ... {{ /news_item }} {{ /if }}
  *   {{ /uams_news }}
  */
@@ -68,6 +70,13 @@ class UamsNews extends Tags
                 categoryName: null,
                 categoryUrl: null,
             );
+        }
+
+        // A page builder loop gives every block a `count` variable holding its position, which
+        // replaces the block's saved `count`, so read that from the page when the block is named
+        $block = $this->savedBlock($this->stringParam($params, 'block_id'));
+        if ($block !== null) {
+            $params['count'] = $block['count'] ?? null;
         }
 
         // Resolve the source-site selector (news / current / both) to concrete
@@ -228,6 +237,49 @@ class UamsNews extends Tags
         }
 
         return \is_scalar($item) ? (string) $item : null;
+    }
+
+    /**
+     * The News block with the given set id, as the page in context stores it.
+     *
+     * Null without an id, without a page in context, or when the page holds no such block.
+     *
+     * @return ?array<array-key, mixed> The set's stored values.
+     */
+    private function savedBlock(string $id): ?array
+    {
+        $page = $this->context->raw('page');
+
+        if ($id === '' || ! $page instanceof Entry && ! $page instanceof LocalizedTerm) {
+            return null;
+        }
+
+        $values = $page->values();
+
+        return $values instanceof Collection ? $this->findBlock($values->all(), $id) : null;
+    }
+
+    /**
+     * Search stored values, at any depth, for the News block set with the given id.
+     *
+     * @param  array<array-key, mixed>  $values  The values to search.
+     * @return ?array<array-key, mixed> The set's stored values.
+     */
+    private function findBlock(array $values, string $id): ?array
+    {
+        if (($values['id'] ?? null) === $id && ($values['type'] ?? null) === ServiceProvider::NEWS_BLOCK) {
+            return $values;
+        }
+
+        foreach ($values as $value) {
+            $found = \is_array($value) ? $this->findBlock($value, $id) : null;
+
+            if ($found !== null) {
+                return $found;
+            }
+        }
+
+        return null;
     }
 
     /**

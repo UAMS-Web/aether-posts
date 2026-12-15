@@ -23,6 +23,11 @@
 		{{ $position = position ? position : 'left' }}
 		{{ $date_format = 'F j, Y' }}
 		{{# count/offset need no cast here — the uams_news tag coerces both to non-negative ints (there is no Antlers `int` modifier). #}}
+		{{#
+			`count` here is the block's position in the page builder loop, not the saved Count. The tag
+			reads the saved one from the page by the block's `id`; `$news_count` applies only when the
+			page holds no such block.
+		#}}
 		{{ $news_count = count }}
 		{{ $news_offset = offset }}
 
@@ -31,6 +36,7 @@
 		:source_sites="source_sites"
 		:category="category"
 		:count="$news_count"
+		:block_id="id"
 		:offset="$news_offset"
 		article_from_context="true"
 		:require_featured_image="require_featured_image"
