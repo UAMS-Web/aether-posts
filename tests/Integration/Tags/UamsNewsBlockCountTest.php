@@ -11,6 +11,9 @@ use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\Site;
+use Statamic\Structures\CollectionStructure;
+use Statamic\Structures\CollectionTree;
+use Statamic\Structures\Page;
 use UAMSWebAetherPosts\Tags\UamsNews;
 
 covers(UamsNews::class);
@@ -65,9 +68,10 @@ function nbcBlock(string $id, string $format, array $settings): array
  * The headings of a page's News items, in the order they render.
  *
  * @param  array<int, array<string, mixed>>  $sets  The page's page builder sets.
+ * @param  bool  $structured  Whether the page sits in a tree, which a request resolves to a `Page`.
  * @return array<int, string>
  */
-function nbcRenderedTitles(array $sets, string $viewDirectory): array
+function nbcRenderedTitles(array $sets, string $viewDirectory, bool $structured = false): array
 {
     /** @var Entry $page */
     $page = EntryFacade::make();
@@ -77,6 +81,22 @@ function nbcRenderedTitles(array $sets, string $viewDirectory): array
     $page->locale('news');
     $page->data(['title' => 'Page', 'page_builder' => $sets]);
     $page->saveQuietly();
+
+    // A request for a page in a tree puts the tree's `Page` in `page`, not the entry
+    if ($structured) {
+        /** @var EntriesCollection $pages */
+        $pages = CollectionFacade::findByHandle('pages');
+        $pages->routes('{slug}');
+        $pages->structureContents(['root' => false]);
+        $pages->save();
+
+        $structure = mustBe(CollectionStructure::class, $pages->structure(), 'the pages structure');
+        $tree = mustBe(CollectionTree::class, $structure->in('news'), 'the news tree');
+        $tree->tree([['entry' => 'nbc-page']]);
+        $tree->save();
+
+        $page = mustBe(Page::class, EntryFacade::findByUri('/nbc-page', 'news'), 'the structured page');
+    }
 
     View::addLocation($viewDirectory);
     View::addLocation(\dirname(__DIR__, 3).'/vendor/uams-web/aether-page-builder/resources/views');
@@ -170,6 +190,14 @@ it('lists the saved count and offset wherever the block sits on the page', funct
     'at the top of the page' => [0],
     'fifth and sixth' => [4],
 ]);
+
+it('lists the saved count on a page that sits in a tree', function (): void {
+    $sets = [...nbcFillers(4), nbcBlock('headlines', 'headlines', ['count' => 2, 'offset' => 1])];
+
+    $titles = nbcRenderedTitles($sets, mustBeString($this->viewDirectory, 'the view directory'), structured: true);
+
+    expect($titles)->toBe(['Post p2', 'Post p3']);
+});
 
 it('lists three posts for a block that saved no count', function (): void {
     $sets = [...nbcFillers(4), nbcBlock('headlines', 'headlines', [])];
