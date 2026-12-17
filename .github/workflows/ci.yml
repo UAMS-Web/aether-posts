@@ -96,6 +96,10 @@ jobs:
       # Node 22 bundles npm 10.9.x, below the `engines.npm` floor that `.npmrc`'s engine-strict
       # enforces, so `npm ci` refuses to run without this.
       npm-version: '^11.10.0'
+      # The test directories the `changed-tests` job compares against the base. Space-separated.
+      # `tests/Integration` boots a minimal Statamic through Testbench and runs in `composer test`
+      # with `tests/Unit`; `tests/Feature` needs the host application and stays out.
+      changed-tests-paths: tests/Unit tests/Integration
       # The classes held to the mutation bar; see THE MUTATION PASS in the header.
       mutate-paths: src/Services/Posts/PostsReadingMetricsService.php src/Services/Posts/NewsSyndicationQueryService.php src/Services/Posts/NewsSpringboardService.php src/Services/ComputedFields/Reverse/ReverseEntryReferenceResolver.php src/Support/Statamic/NewsSectionGrid.php src/Tags/PostsCategoryLinkUrl.php src/Tags/NewsHome.php src/Scopes/PostsInPostTagBySlug.php src/ServiceProvider.php src/Support/Statamic/AugmentedEntryIds.php src/Scopes/PostsInPostTag.php src/Services/ComputedFields/Registration/PostsReverseReferenceComputedsRegistrar.php
 
