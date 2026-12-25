@@ -96,6 +96,10 @@ jobs:
       # Node 22 bundles npm 10.9.x, below the `engines.npm` floor that `.npmrc`'s engine-strict
       # enforces, so `npm ci` refuses to run without this.
       npm-version: '^11.10.0'
+      # Raises `statamic/cms` and its dependencies to the newest versions the constraint allows, then
+      # runs `composer stan` and `composer test`, so a release that breaks the add-on on a fresh host
+      # fails here while the locked version stays green.
+      compatibility-highest: true
       # The test directories the `changed-tests` job compares against the base. Space-separated.
       # `tests/Integration` boots a minimal Statamic through Testbench and runs in `composer test`
       # with `tests/Unit`; `tests/Feature` needs the host application and stays out.
