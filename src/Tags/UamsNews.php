@@ -6,6 +6,7 @@ namespace UAMSWebAetherPosts\Tags;
 
 use Illuminate\Support\Collection;
 use Statamic\Entries\Entry;
+use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\Site;
 use Statamic\Fields\LabeledValue;
 use Statamic\Sites\Site as SiteModel;
@@ -93,8 +94,10 @@ class UamsNews extends Tags
         );
 
         // Resolve the category selection (post_categories entry reference(s)) to
-        // a list of category entry ids.
-        $categoryIds = $this->resolveCategoryIds($params['category'] ?? null);
+        // a list of category entry ids. A block named on the page already holds the ids as
+        // stored, so reading them skips the query the augmented value would run to find them.
+        $categoryIds = $block !== null ? $this->storedCategoryIds($block['category'] ?? null) : null;
+        $categoryIds ??= $this->resolveCategoryIds($params['category'] ?? null);
 
         $entries = $service->query(
             $siteHandles,
@@ -314,6 +317,45 @@ class UamsNews extends Tags
     private function resolveArticleId(mixed $value): ?string
     {
         return AugmentedEntryIds::firstId($value);
+    }
+
+    /**
+     * The published category entry ids a News block stored, read without running a query.
+     *
+     * An entries field stores its selection as an entry id, or a list of them. The augmented value
+     * is a query builder that finds the same entries by filtering the whole index, which is the
+     * cost this avoids. It lists only published entries, so a stored id of an entry that is
+     * missing or not published is dropped here too.
+     *
+     * @param  mixed  $stored  The set's stored `category` value.
+     * @return ?array<int, string> The ids, empty when nothing is selected, or null when the stored
+     *                             value is not one this reads and the augmented value must be used.
+     */
+    private function storedCategoryIds(mixed $stored): ?array
+    {
+        if ($stored === null || $stored === '') {
+            return [];
+        }
+
+        $items = \is_array($stored) ? $stored : [$stored];
+        $ids = [];
+
+        foreach ($items as $item) {
+            if (! \is_string($item)) {
+                return null;
+            }
+
+            $ids[] = trim($item);
+        }
+
+        return array_values(array_filter(
+            array_unique($ids),
+            static function (string $id): bool {
+                $entry = $id === '' ? null : EntryFacade::find($id);
+
+                return $entry instanceof Entry && $entry->status() === 'published';
+            }
+        ));
     }
 
     /**
