@@ -49,6 +49,7 @@
         "spatie/laravel-pdf": "^2.14",
         "statamic/cms": "^6.43.2",
         "uams-web/aether-page-builder": ">=0.2 <1.0",
+        "uams-web/aether-seo": ">=0.4.1 <1.0",
         "uams-web/aether-shared": ">=0.14 <1.0"
     },
     "require-dev": {
