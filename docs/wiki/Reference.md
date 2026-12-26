@@ -1,6 +1,6 @@
 What the add-on provides. It has no settings of its own: `config/aether-posts.php` holds no keys, and publishing it with `php artisan vendor:publish --tag=aether-posts-config` only places the file in the host.
 
-The add-on requires [`uams-web/aether-shared`](https://github.com/UAMS-Web/aether-shared) 0.14 or later (below 1.0), which holds the contracts the department hub tags read through, the helpers the news tags use and the shared status fields the post blueprints reference.
+The add-on requires [`uams-web/aether-shared`](https://github.com/UAMS-Web/aether-shared) 0.15 or later (below 1.0), which holds the contracts the department hub tags read through, the helpers the news tags use and the shared status fields the post blueprints reference. It requires [`uams-web/aether-seo`](https://github.com/UAMS-Web/aether-seo) 0.4.1 or later (below 1.0), which serves the SEO and sitemap fieldsets.
 
 - [Blueprints](#blueprints)
 - [Fieldsets](#fieldsets)
@@ -29,6 +29,8 @@ A host's own `resources/blueprints/vendor/collections/<collection>/` still wins 
 ## Fieldsets
 
 `uamsweb_post_curation`, `uamsweb_post_subject_matter`, `uamsweb_post_settings` and `uamsweb_block_news`. The blueprints also import the host's shared fieldsets by bare handle (`uamsweb_common`, `uamsweb_post_behavior` and others), so the host keeps those.
+
+The post blueprints import the SEO and sitemap fields from `aether-seo`, as `aether-seo::uamsweb_entry_seo_meta`, `aether-seo::uamsweb_entry_seo_robots` and `aether-seo::uamsweb_entry_sitemap`. Since v0.5.0.
 
 `uamsweb_post_settings` carries the `hide_creator_query` toggle (Hide Creator Information), which the News block reuses. Since v0.2.0.
 
