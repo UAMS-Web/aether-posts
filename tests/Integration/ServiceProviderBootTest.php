@@ -29,6 +29,15 @@ it('exposes referenced_by_posts on a post', function (): void {
     expect($keys->all())->toContain('referenced_by_posts');
 });
 
+it('exposes related_news on an area of expertise and a clinical location', function (string $collection): void {
+    $entry = new Entry;
+    $entry->collection(Collection::make($collection));
+
+    $keys = mustBe(SupportCollection::class, $entry->computedKeys(), 'the computed keys');
+
+    expect($keys->all())->toContain('related_news');
+})->with(['clinical_expertise', 'clinical_locations']);
+
 it('registers the News block in the bound page builder registry when it boots', function (): void {
     app()->singleton(BlockRegistry::class);
 

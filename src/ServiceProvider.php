@@ -21,6 +21,7 @@ use UAMSWebAetherPosts\Listeners\GenerateNewsReleasePdf;
 use UAMSWebAetherPosts\Listeners\RemoveNewsReleasePdfOnDelete;
 use UAMSWebAetherPosts\Services\ComputedFields\Registration\PostsReadingMetricsCollectionComputedsRegistrar;
 use UAMSWebAetherPosts\Services\ComputedFields\Registration\PostsReverseReferenceComputedsRegistrar;
+use UAMSWebAetherPosts\Services\ComputedFields\Registration\RelatedNewsComputedsRegistrar;
 use UAMSWebAetherPosts\Support\Statamic\Assets\NewsReleases\AugmentedAsset as NewsReleasesAugmentedAsset;
 
 /**
@@ -97,6 +98,9 @@ class ServiceProvider extends AddonServiceProvider
 
         // Expose the posts that name a post in their `related_posts` override
         $this->app->make(PostsReverseReferenceComputedsRegistrar::class)->register();
+
+        // Expose the newest posts that name an area of expertise or a clinical location
+        $this->app->make(RelatedNewsComputedsRegistrar::class)->register();
 
         // Expose each post's word count and reading time
         $this->app->make(PostsReadingMetricsCollectionComputedsRegistrar::class)->register();
