@@ -27,7 +27,7 @@
 			{{ $fi_creator = featured_image_16_9:creator }}{{ $fi_creator_org = featured_image_16_9:creator_organization }}
 			{{ featured_image_16_9 }}
 				<div class="card-img-top">
-					<picture><img src="{{ url }}" alt="{{ cover_image_alt_text_override ? cover_image_alt_text_override : alt }}" itemprop="https://schema.org/image" loading="lazy"></picture>
+					<picture><img src="{{ url }}" alt="{{ ( cover_image_alt_text_override ? cover_image_alt_text_override : ( alt ?? '' ) ) | sanitize }}" itemprop="https://schema.org/image" loading="lazy"></picture>
 					{{ if featured_image_credit_query && $fi_creator }}{{ partial:typography/media_credit :creator="$fi_creator" :creator_organization="$fi_creator_org" }}{{ /if }}
 				</div>
 			{{ /featured_image_16_9 }}
@@ -56,7 +56,7 @@
 					{{ /if }}
 				{{ /post_categories }}
 			{{ /if }}
-			<h2 class="card-title h5" itemprop="https://schema.org/headline">{{ title }}</h2>
+			<h2 class="card-title h5" itemprop="https://schema.org/headline">{{ title | sanitize }}</h2>
 			{{ if date || creator }}
 				<div class="post-card-meta text-muted mb-2">
 					{{ if date }}
@@ -70,9 +70,9 @@
 				</div>
 			{{ /if }}
 			{{ if excerpt }}
-				<p class="card-text" itemprop="https://schema.org/description">{{ excerpt }}</p>
+				<p class="card-text" itemprop="https://schema.org/description">{{ excerpt | sanitize }}</p>
 			{{ /if }}
-			<a href="{{ $post_url }}" class="btn btn-primary stretched-link" itemprop="https://schema.org/url" aria-label="Read more: {{ title | striptags }}">Read more</a>
+			<a href="{{ $post_url }}" class="btn btn-primary stretched-link" itemprop="https://schema.org/url" aria-label="Read more: {{ title | striptags | sanitize }}">Read more</a>
 		</div>
 	</div>
 </div>

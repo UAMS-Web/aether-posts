@@ -35,9 +35,9 @@ class GenerateNewsReleasePdf
      *
      * Skips when already generating or when the entry is not a `posts`
      * `news_release`. The PDF is generated only when the entry is publicly live:
-     * `status() === 'published'` and not Editors Only. Otherwise any existing
-     * PDF is removed instead, so an embargoed, unpublished or Editors Only
-     * release is never downloadable at its guessable public URL.
+     * `status() === 'published'`, not Editors Only and not password protected.
+     * Otherwise any existing PDF is removed instead, so a release that not every
+     * visitor may open has no public file.
      *
      * @param  EntrySaved  $event  Statamic entry save event
      */
@@ -63,13 +63,16 @@ class GenerateNewsReleasePdf
         // Set the generating flag to prevent nested runs
         self::$generating = true;
 
-        // Generate when publicly live; otherwise remove any existing PDF
+        // Generate when every visitor may open the release; otherwise remove any existing PDF
         try {
-            if ($entry->status() === 'published' && $entry->value('editors_only') !== true) {
+            if ($entry->status() === 'published'
+                && (bool) $entry->value('editors_only') === false
+                && (bool) $entry->value('password_protected') === false
+            ) {
                 // Entry is publicly live: (re)generate and attach its PDF
                 $generator->syncPdfForEntry($entry);
             } else {
-                // Draft, scheduled, expired or Editors Only: ensure no public PDF lingers
+                // Draft, scheduled, expired, Editors Only or password protected: ensure no public PDF lingers
                 $generator->removePdfForEntry($entry);
             }
         } catch (\Throwable $throwable) {

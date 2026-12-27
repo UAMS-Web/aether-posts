@@ -8,7 +8,7 @@
 
 {{ if cta:label && cta:url }}
 	<div class="post-cta">
-		<a href="{{ cta:url }}" class="btn btn-{{ ( cta:style == 'outline' ) ? 'outline-primary' : 'primary' }}">{{ cta:label }}</a>
+		<a href="{{ cta:url | sanitize }}" class="btn btn-{{ ( cta:style == 'outline' ) ? 'outline-primary' : 'primary' }}">{{ cta:label | sanitize }}</a>
 	</div>
 {{ /if }}
 
@@ -22,7 +22,7 @@
 			<h2 class="h4">Related Stories</h2>
 			<ul>
 				{{ shown_related }}
-					<li><a href="{{ url }}">{{ title }}</a></li>
+					<li><a href="{{ url }}">{{ title | sanitize }}</a></li>
 				{{ /shown_related }}
 			</ul>
 		</aside>

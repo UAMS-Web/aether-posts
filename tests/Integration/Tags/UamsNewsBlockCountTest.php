@@ -239,3 +239,22 @@ it('keeps the count parameter when the page holds no such block', function (bool
     'no page in context' => [false],
     'a page without the block' => [true],
 ]);
+
+it('prints a post title as text in the News block formats', function (string $format): void {
+    // Give the newest post a title that holds typed markup and an entity
+    $post = mustBe(Entry::class, EntryFacade::find('p1'), 'the newest post');
+    $post->set('title', 'Post<b>x</b>&amp;');
+    $post->saveQuietly();
+
+    // Render a page holding one News block
+    $directory = mustBeString($this->viewDirectory, 'the view directory');
+    View::addLocation($directory);
+    View::addLocation(\dirname(__DIR__, 3).'/vendor/uams-web/aether-page-builder/resources/views');
+    $sets = [nbcBlock('marked', $format, ['count' => 1])];
+    $html = View::first(['nbc_page'], ['page' => nbcEmptyPage(), 'page_builder' => $sets])->render();
+
+    // Expect the title as typed, escaped once, with no tag of its own
+    expect($html)->toContain('Post&lt;b&gt;x&lt;/b&gt;&amp;')
+        ->not->toContain('<b>')
+        ->not->toContain('&amp;amp;');
+})->with(['headlines', 'excerpts']);

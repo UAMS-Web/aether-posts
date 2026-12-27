@@ -157,7 +157,7 @@ The route is registered under every site's URL prefix, and each request decides 
 
 ## News release PDFs
 
-Since v0.2.0. Saving a published `news_release` entry makes its PDF; removing the entry from public view, or deleting it, removes the PDF. The file is stored in the `news_releases` asset container as `{date}_{slug}.pdf`, and the entry's `news_release_pdf` field points at it.
+Since v0.2.0. Saving a published `news_release` entry makes its PDF; removing the entry from public view, or deleting it, removes the PDF. A release that is Editors Only or password protected has no PDF: saving it removes one made earlier. The file is stored in the `news_releases` asset container as `{date}_{slug}.pdf`, and the entry's `news_release_pdf` field points at it.
 
 | Needs | Why |
 | --- | --- |
