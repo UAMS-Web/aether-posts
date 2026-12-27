@@ -52,10 +52,14 @@ final class RelatedNewsComputedValues
      */
     public function resolve(Entry $entry): EntryCollection
     {
-        $field = self::POST_FIELDS[$entry->collectionHandle()] ?? null;
+        /** @var string $collection */
+        $collection = $entry->collectionHandle();
+        $field = self::POST_FIELDS[$collection] ?? null;
 
         // A localized entry is also about whatever names the entry it came from
-        $ids = array_filter([$entry->id(), $entry->root()->id()], is_string(...));
+        /** @var Entry $root */
+        $root = $entry->root();
+        $ids = array_filter([$entry->id(), $root->id()], is_string(...));
 
         // A host without posts has no news, and an unsaved entry cannot be named yet
         if ($field === null || $ids === [] || Collection::findByHandle(self::POSTS_COLLECTION) === null) {

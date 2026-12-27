@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Statamic\Entries\Entry;
-use Statamic\Entries\EntryCollection;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry as EntryFacade;
@@ -198,7 +197,7 @@ it('runs no query on a host that has no posts collection', function (): void {
     $area = rncTarget('clinical_expertise', 'area');
     EntryFacade::shouldReceive('query')->never();
 
-    expect((new RelatedNewsComputedValues)->resolve($area))->toBeInstanceOf(EntryCollection::class)->toHaveCount(0);
+    expect((new RelatedNewsComputedValues)->resolve($area))->toHaveCount(0);
 });
 
 it('queries once for an entry read twice, and again for another entry', function (): void {
