@@ -85,8 +85,9 @@ final class RelatedNewsComputedValues
         $query = EntryFacade::query();
         $query->where('collection', self::POSTS_COLLECTION);
         $query->whereStatus('published');
-        $query->where('editors_only', '!=', true);
-        $query->where('password_protected', '!=', true);
+        // List a post only when both switches are off or not stored: any other value hides it
+        $query->whereIn('editors_only', [null, false]);
+        $query->whereIn('password_protected', [null, false]);
         $query->whereJsonOverlaps($field, $ids);
         $query->orderBy('date', 'desc');
         $query->limit(self::LIMIT);

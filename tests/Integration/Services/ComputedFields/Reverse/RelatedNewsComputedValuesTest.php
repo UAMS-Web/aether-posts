@@ -155,6 +155,8 @@ it('leaves out a draft, a scheduled, an Editors Only or a password-protected pos
     rncPost('draft', '2024-01-02', $names, published: false);
     rncPost('editors', '2024-01-03', [...$names, 'editors_only' => true]);
     rncPost('locked', '2024-01-04', [...$names, 'password_protected' => true]);
+    rncPost('editors-number', '2024-01-05', [...$names, 'editors_only' => 1]);
+    rncPost('locked-number', '2024-01-06', [...$names, 'password_protected' => 1]);
     rncPost('scheduled', '2999-01-01', $names);
 
     $page = rncTarget('pages', 'page');
