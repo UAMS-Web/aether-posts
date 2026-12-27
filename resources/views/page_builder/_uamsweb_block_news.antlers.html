@@ -66,7 +66,7 @@
 							<div class="inner-container">
 								<ul class="uamswp-news-syndication-list">
 									{{ news_item }}
-										<li class="uamswp-news-syndication-item"><a href="{{ url }}">{{ title }}</a></li>
+										<li class="uamswp-news-syndication-item"><a href="{{ url }}">{{ title | sanitize }}</a></li>
 									{{ /news_item }}
 								</ul>
 							</div>
@@ -97,7 +97,7 @@
 														{{ $fi_creator = featured_image_16_9:creator }}{{ $fi_creator_org = featured_image_16_9:creator_organization }}
 														{{ featured_image_16_9 }}
 															<div class="col-12 col-sm-4 image-container">
-																<img src="{{ url }}" alt="{{ cover_image_alt_text_override ? cover_image_alt_text_override : alt }}">
+																<img src="{{ url }}" alt="{{ ( cover_image_alt_text_override ? cover_image_alt_text_override : ( alt ?? '' ) ) | sanitize }}">
 																{{ if featured_image_credit_query && $fi_creator }}{{ partial:typography/media_credit :creator="$fi_creator" :creator_organization="$fi_creator_org" }}{{ /if }}
 															</div>
 														{{ /featured_image_16_9 }}
@@ -111,7 +111,7 @@
 												{{ else }}
 													<div class="col-12 col-sm-8 offset-sm-4 text-container">
 												{{ /if }}
-													<h3 class="h5 news-item-title" itemprop="headline">{{ title }}</h3>
+													<h3 class="h5 news-item-title" itemprop="headline">{{ title | sanitize }}</h3>
 													{{ if $hide_date != true || $hide_creator != true }}
 														<div class="news-item-byline">
 															{{ if $hide_date != true && date }}
@@ -127,9 +127,9 @@
 														</div>
 													{{ /if }}
 													{{ if excerpt }}
-														<div class="news-item-excerpt" itemprop="description">{{ excerpt }}</div>
+														<div class="news-item-excerpt" itemprop="description">{{ excerpt | sanitize }}</div>
 													{{ /if }}
-													<a class="btn btn-primary stretched-link" href="{{ url }}" itemprop="url" aria-label="Read more: {{ title | striptags }}">Read more</a>
+													<a class="btn btn-primary stretched-link" href="{{ url }}" itemprop="url" aria-label="Read more: {{ title | striptags | sanitize }}">Read more</a>
 												</div>
 											</div>
 										</div>
@@ -162,7 +162,7 @@
 														{{ $fi_creator = featured_image_16_9:creator }}{{ $fi_creator_org = featured_image_16_9:creator_organization }}
 														{{ featured_image_16_9 }}
 															<div class="card-img-top">
-																<picture><img src="{{ url }}" alt="{{ cover_image_alt_text_override ? cover_image_alt_text_override : alt }}" itemprop="image"></picture>
+																<picture><img src="{{ url }}" alt="{{ ( cover_image_alt_text_override ? cover_image_alt_text_override : ( alt ?? '' ) ) | sanitize }}" itemprop="image"></picture>
 																{{ if featured_image_credit_query && $fi_creator }}{{ partial:typography/media_credit :creator="$fi_creator" :creator_organization="$fi_creator_org" }}{{ /if }}
 															</div>
 														{{ /featured_image_16_9 }}
@@ -192,11 +192,11 @@
 												    off. NewsBlockRenderTest now renders via `{{ partial: }}` for exactly this reason: parse
 												    a template as a bare string and this entire class of defect is invisible. #}}
 													{{ if post_categories | count }}{{ post_categories }}{{ if first }}<span class="news-item-category card-subtitle">{{ title | strip_tags | entities }}</span>{{ /if }}{{ /post_categories }}{{ /if }}
-													<h3 class="card-title h5" itemprop="headline">{{ title }}</h3>
+													<h3 class="card-title h5" itemprop="headline">{{ title | sanitize }}</h3>
 													{{ if excerpt }}
-														<p class="card-text" itemprop="description">{{ excerpt }}</p>
+														<p class="card-text" itemprop="description">{{ excerpt | sanitize }}</p>
 													{{ /if }}
-													<a href="{{ url }}" class="btn btn-primary stretched-link" itemprop="url" aria-label="Read more: {{ title | striptags }}">Read more</a>
+													<a href="{{ url }}" class="btn btn-primary stretched-link" itemprop="url" aria-label="Read more: {{ title | striptags | sanitize }}">Read more</a>
 												</div>
 											</div>
 										</div>
@@ -240,22 +240,22 @@
 														{{# Capture the featured image credit via scoped `featured_image_16_9:creator` (safe: returns the asset value or null) — NOT a bare `creator` inside the loop below, which falls through to the entry byline array and fatals `strip_tags` (UAMS-Web/uams-statamic-archive#1532). #}}
 														{{ $fi_creator = featured_image_16_9:creator }}{{ $fi_creator_org = featured_image_16_9:creator_organization }}
 														{{ featured_image_16_9 }}
-															<picture itemprop="image"><img src="{{ url }}" alt="{{ cover_image_alt_text_override ? cover_image_alt_text_override : alt }}"></picture>
+															<picture itemprop="image"><img src="{{ url }}" alt="{{ ( cover_image_alt_text_override ? cover_image_alt_text_override : ( alt ?? '' ) ) | sanitize }}"></picture>
 															{{ if featured_image_credit_query && $fi_creator }}{{ partial:typography/media_credit :creator="$fi_creator" :creator_organization="$fi_creator_org" }}{{ /if }}
 														{{ /featured_image_16_9 }}
 													{{ /if }}
-													<h3 class="h4" itemprop="headline">{{ title }}</h3>
-													{{ if excerpt }}<p itemprop="description">{{ excerpt }}</p>{{ /if }}
-													<a href="{{ url }}" class="btn btn-primary stretched-link" itemprop="url" aria-label="Read more: {{ title | striptags }}">Read more</a>
+													<h3 class="h4" itemprop="headline">{{ title | sanitize }}</h3>
+													{{ if excerpt }}<p itemprop="description">{{ excerpt | sanitize }}</p>{{ /if }}
+													<a href="{{ url }}" class="btn btn-primary stretched-link" itemprop="url" aria-label="Read more: {{ title | striptags | sanitize }}">Read more</a>
 												</div>
 											</div>
 											<div class="col-12 col-sm-5 col-md-12 col-lg-5 secondary">
 										{{ else }}
 											<div class="item-container">
 												<div class="item" itemscope itemtype="https://schema.org/NewsArticle">
-													<h3 class="h5" itemprop="headline">{{ title }}</h3>
-													{{ if excerpt }}<p itemprop="description">{{ excerpt }}</p>{{ /if }}
-													<a class="btn btn-primary stretched-link" href="{{ url }}" itemprop="url" aria-label="Read more: {{ title | striptags }}">Read more</a>
+													<h3 class="h5" itemprop="headline">{{ title | sanitize }}</h3>
+													{{ if excerpt }}<p itemprop="description">{{ excerpt | sanitize }}</p>{{ /if }}
+													<a class="btn btn-primary stretched-link" href="{{ url }}" itemprop="url" aria-label="Read more: {{ title | striptags | sanitize }}">Read more</a>
 												</div>
 											</div>
 										{{ /if }}
@@ -297,7 +297,8 @@
 										{{ else }}
 											{{ featured_image_16_9 }}{{ $side_image_url = url }}{{ $side_image_alt = alt }}{{ /featured_image_16_9 }}{{ $side_creator = featured_image_16_9:creator }}{{ $side_creator_org = featured_image_16_9:creator_organization }}
 										{{ /if }}
-										<div class="col-12 col-md-6 image-container" style="background-image: url('{{ $side_image_url }}');" role="img" aria-label="{{ cover_image_alt_text_override ? cover_image_alt_text_override : ( $side_image_alt ? $side_image_alt : title | striptags ) }}">
+										{{ $side_image_label = cover_image_alt_text_override ? cover_image_alt_text_override : ( $side_image_alt ? $side_image_alt : title | striptags ) }}
+										<div class="col-12 col-md-6 image-container" style="background-image: url('{{ $side_image_url }}');" role="img" aria-label="{{ $side_image_label | sanitize }}">
 											<div class="image-inner-container"></div>
 											{{ if featured_image_credit_query && $side_creator }}{{ partial:typography/media_credit :creator="$side_creator" :creator_organization="$side_creator_org" }}{{ /if }}
 										</div>
@@ -306,11 +307,11 @@
 										<div class="text-inner-container">
 											<h2 class="h3">
 												{{ if category_name && category_url }}<span class="category"><a href="{{ category_url }}" aria-label="See more {{ category_name }} stories">{{ category_name }}</a></span><span class="sr-only">: </span>{{ /if }}
-												<span class="title">{{ title }}</span>
+												<span class="title">{{ title | sanitize }}</span>
 											</h2>
-											{{ if excerpt }}<p>{{ excerpt }}</p>{{ /if }}
+											{{ if excerpt }}<p>{{ excerpt | sanitize }}</p>{{ /if }}
 											<div class="cta-container">
-												<a class="btn btn-primary" href="{{ url }}" aria-label="Read more: {{ title | striptags }}">Read more</a>
+												<a class="btn btn-primary" href="{{ url }}" aria-label="Read more: {{ title | striptags | sanitize }}">Read more</a>
 												{{ if $include_link && category_url }}
 													<a href="{{ category_url }}" class="btn btn-outline-primary">View the {{ category_name }} Archive</a>
 												{{ /if }}
@@ -339,12 +340,12 @@
 									{{ $fi_creator = featured_image_16_9:creator }}{{ $fi_creator_org = featured_image_16_9:creator_organization }}
 									{{ featured_image_16_9 }}
 										<div class="news-item-thumbnail" itemprop="image">
-											<img src="{{ url }}" alt="{{ cover_image_alt_text_override ? cover_image_alt_text_override : alt }}">
+											<img src="{{ url }}" alt="{{ ( cover_image_alt_text_override ? cover_image_alt_text_override : ( alt ?? '' ) ) | sanitize }}">
 											{{ if featured_image_credit_query && $fi_creator }}{{ partial:typography/media_credit :creator="$fi_creator" :creator_organization="$fi_creator_org" }}{{ /if }}
 										</div>
 									{{ /featured_image_16_9 }}
 								{{ /if }}
-								<header class="news-item-title"><h2 itemprop="headline"><a href="{{ url }}" itemprop="url">{{ title }}</a></h2></header>
+								<header class="news-item-title"><h2 itemprop="headline"><a href="{{ url }}" itemprop="url">{{ title | sanitize }}</a></h2></header>
 								{{ if $hide_date != true || $hide_creator != true }}
 									<div class="news-item-byline">
 										{{ if $hide_creator != true }}
@@ -360,7 +361,7 @@
 									</div>
 								{{ /if }}
 								<div class="news-item-content" itemprop="articleBody">
-									{{ if excerpt }}{{ excerpt }}{{ /if }}
+									{{ if excerpt }}{{ excerpt | sanitize }}{{ /if }}
 								</div>
 							</div>
 						{{ /news_item }}

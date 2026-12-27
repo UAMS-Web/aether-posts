@@ -4,7 +4,7 @@
 		<meta charset="utf-8" />
 		{{# Fixed width ≈ Letter minus 1in L/R @page margins (6.5in @ 96px/in). #}}
 		<meta name="viewport" content="width=624, initial-scale=1">
-		<title>{{ title }}</title>
+		<title>{{ title | sanitize }}</title>
 		{{# Preload critical font weights so they fetch in parallel with the CSS bundle for the headless render #}}
 		<link rel="preload" href="{{ vite_asset src="resources/fonts/firago/FiraGO-Light.woff2" }}" as="font" type="font/woff2" crossorigin>
 		<link rel="preload" href="{{ vite_asset src="resources/fonts/firago/FiraGO-Medium.woff2" }}" as="font" type="font/woff2" crossorigin>
@@ -67,9 +67,9 @@
 						<time datetime="{{ date | format('c') }}">{{ date | ap_style_date }}</time>
 					</p>
 					<hr aria-hidden="true">
-					<h1 class="pdf-generator-title">{{ title }}</h1>
+					<h1 class="pdf-generator-title">{{ title | sanitize }}</h1>
 					{{ if excerpt }}
-						<p class="pdf-generator-excerpt" role="doc-subtitle">{{ excerpt }}</p>
+						<p class="pdf-generator-excerpt" role="doc-subtitle">{{ excerpt | sanitize }}</p>
 					{{ /if }}
 				</header>
 				<hr aria-hidden="true">

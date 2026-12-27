@@ -22,7 +22,7 @@
 			<h2 class="h4">Related Stories</h2>
 			<ul>
 				{{ shown_related }}
-					<li><a href="{{ url }}">{{ title }}</a></li>
+					<li><a href="{{ url }}">{{ title | sanitize }}</a></li>
 				{{ /shown_related }}
 			</ul>
 		</aside>
