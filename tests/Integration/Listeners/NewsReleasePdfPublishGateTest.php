@@ -23,11 +23,12 @@ uses(MockeryPHPUnitIntegration::class);
  * InitiatorStack resolves $entry->root()->id()). Concrete class because the
  * generator's typed methods require Statamic\Entries\Entry.
  */
-function newsReleasePdfEntryWithStatus(string $status, ?bool $editorsOnly = null): Entry
+function newsReleasePdfEntryWithStatus(string $status, bool|int|null $editorsOnly = null, bool|int|null $passwordProtected = null): Entry
 {
     $entry = Mockery::mock(ConcreteEntry::class);
     $entry->shouldReceive('status')->andReturn($status);
     $entry->shouldReceive('value')->with('editors_only')->andReturn($editorsOnly);
+    $entry->shouldReceive('value')->with('password_protected')->andReturn($passwordProtected);
     $entry->shouldReceive('id')->andReturn('entry-1');
     $entry->shouldReceive('root')->andReturnSelf();
 
@@ -75,13 +76,35 @@ it('generates the PDF for a published entry', function (): void {
     (new GenerateNewsReleasePdf)->handle(new EntrySaved($entry));
 });
 
-it('removes any existing PDF for a published Editors Only release', function (): void {
-    $entry = newsReleasePdfEntryWithStatus('published', true);
+it('removes any existing PDF for a published Editors Only release', function (bool|int $editorsOnly): void {
+    $entry = newsReleasePdfEntryWithStatus('published', $editorsOnly);
 
     $generator = newsReleasePdfFakeGenerator();
     $generator->shouldReceive('appliesTo')->with($entry)->andReturn(true);
     $generator->shouldReceive('removePdfForEntry')->with($entry)->once();
     $generator->shouldReceive('syncPdfForEntry')->never();
+
+    (new GenerateNewsReleasePdf)->handle(new EntrySaved($entry));
+})->with(['the toggle on' => true, 'a stored 1' => 1]);
+
+it('removes any existing PDF for a published password-protected release', function (bool|int $protected): void {
+    $entry = newsReleasePdfEntryWithStatus('published', false, $protected);
+
+    $generator = newsReleasePdfFakeGenerator();
+    $generator->shouldReceive('appliesTo')->with($entry)->andReturn(true);
+    $generator->shouldReceive('removePdfForEntry')->with($entry)->once();
+    $generator->shouldReceive('syncPdfForEntry')->never();
+
+    (new GenerateNewsReleasePdf)->handle(new EntrySaved($entry));
+})->with(['the toggle on' => true, 'a stored 1' => 1]);
+
+it('generates the PDF when both visibility toggles are off', function (): void {
+    $entry = newsReleasePdfEntryWithStatus('published', false, false);
+
+    $generator = newsReleasePdfFakeGenerator();
+    $generator->shouldReceive('appliesTo')->with($entry)->andReturn(true);
+    $generator->shouldReceive('syncPdfForEntry')->with($entry)->once();
+    $generator->shouldReceive('removePdfForEntry')->never();
 
     (new GenerateNewsReleasePdf)->handle(new EntrySaved($entry));
 });
