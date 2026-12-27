@@ -52,15 +52,15 @@
 					{{ people }}
 						<li>
 							<address{{ if address_class }} class="{{ address_class }}"{{ /if }}>
-								<strong itemprop="name">{{ title }}</strong><br>
+								<strong itemprop="name">{{ title | sanitize }}</strong><br>
 								{{ if telephone }}
-									Office: {{ if $media_contacts_include_links }}<a href="tel:{{ telephone }}">{{ telephone | format_phone }}</a>{{ else }}{{ telephone | format_phone }}{{ /if }}<br>
+									Office: {{ if $media_contacts_include_links }}<a href="tel:{{ telephone | sanitize }}">{{ telephone | format_phone | sanitize }}</a>{{ else }}{{ telephone | format_phone | sanitize }}{{ /if }}<br>
 								{{ /if }}
 								{{ if telephone_mobile }}
-									Wireless: {{ if $media_contacts_include_links }}<a href="tel:{{ telephone_mobile }}">{{ telephone_mobile | format_phone }}</a>{{ else }}{{ telephone_mobile | format_phone }}{{ /if }}<br>
+									Wireless: {{ if $media_contacts_include_links }}<a href="tel:{{ telephone_mobile | sanitize }}">{{ telephone_mobile | format_phone | sanitize }}</a>{{ else }}{{ telephone_mobile | format_phone | sanitize }}{{ /if }}<br>
 								{{ /if }}
 								{{ if email }}
-									Email: {{ if $media_contacts_include_links }}<a href="mailto:{{ email }}">{{ email }}</a>{{ else }}{{ email }}{{ /if }}
+									Email: {{ if $media_contacts_include_links }}<a href="mailto:{{ email | sanitize }}">{{ email | sanitize }}</a>{{ else }}{{ email | sanitize }}{{ /if }}
 								{{ /if }}
 							</address>
 						</li>

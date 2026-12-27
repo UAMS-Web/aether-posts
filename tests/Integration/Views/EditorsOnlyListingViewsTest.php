@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\View\FileViewFinder;
 use Statamic\Entries\Collection as EntriesCollection;
 use Statamic\Entries\Entry;
+use Statamic\Facades\Antlers;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry as EntryFacade;
@@ -130,3 +131,25 @@ it('renders no related section, and does not fail, without related posts', funct
     'empty string' => [['related_posts' => '']],
     'empty list' => [['related_posts' => []]],
 ]);
+
+it('prints the label and address of the call to action as typed', function (): void {
+    /** @var view-string $view */
+    $view = 'aether-posts::posts.components._curation';
+    $html = View::make($view, ['cta' => ['label' => 'Read<b>x</b>&amp;', 'url' => '/more?q="x"', 'style' => 'solid']])->render();
+
+    expect($html)->toContain('>Read&lt;b&gt;x&lt;/b&gt;&amp;</a>')
+        ->toContain('href="/more?q=&quot;x&quot;"')
+        ->not->toContain('<b>');
+});
+
+it('prints the logo description of a news release as typed', function (): void {
+    // Take the logo from the news release, without the page around it
+    $template = (string) file_get_contents(dirname(__DIR__, 3).'/resources/views/pdf/news_release.antlers.html');
+    expect(preg_match('/<img\s+class="pdf-generator-logo".*?\/>/s', $template, $logo))->toBe(1);
+
+    $html = (string) Antlers::parse($logo[0] ?? '', [
+        'uams_multisite_settings' => ['global_header_logo' => ['horizontal' => ['dark' => ['alt' => 'The "UAMS" logo']]]],
+    ], true);
+
+    expect($html)->toContain('alt="The &quot;UAMS&quot; logo"');
+});
