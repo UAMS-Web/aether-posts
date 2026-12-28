@@ -114,3 +114,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Why.** `uams-web/patches-statamic-cms` pins one exact 6.43 release, and the version in use is on the 6.43 or later line, so the older releases `^6.35` allowed were never tested.
 
 **Rejected.** Keeping `^6.35`, which promises releases nothing tests.
+
+## 2026-12-28: The news release PDF stays built during the save, and a build is measured before it is queued (UAMS-Web/aether-posts#230)
+
+**Decision.** `GenerateNewsReleasePdf` keeps building the PDF in the save request. A build is timed on a server first (`UAMS-Web/aether-posts#238`). If the wait proves unacceptable, only the build is queued and the removal of a PDF stays in the save.
+
+**Why.** News releases are saved far less often than ordinary pages, the failure message shown during the save is the only signal an editor has, and a queue adds a worker that must be running plus a case where a PDF returns after a release is hidden. The editor's wait has not been measured, so nothing justifies those costs yet.
+
+**Rejected.** Queueing the build now, which adds the worker dependency and the hidden-release race against a wait nobody has measured, and leaves the failure message without a place to appear.
+
+**Companion.** `UAMS-Web/aether-posts#230`, `UAMS-Web/aether-posts#238`.
