@@ -101,7 +101,9 @@ final class PostsFeedController
         $writer->writeAttribute('type', 'application/rss+xml');
         $writer->endElement();
 
-        $lang = $this->asString($site->lang());
+        // RSS 2.0 takes a hyphenated, lower-case language code (`en-us`), while a site may
+        // store its language with an underscore (`en_US`)
+        $lang = strtolower(str_replace('_', '-', $this->asString($site->lang())));
         if ($lang !== '') {
             $writer->writeElement('language', $lang);
         }
