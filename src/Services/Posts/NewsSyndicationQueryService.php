@@ -608,7 +608,9 @@ class NewsSyndicationQueryService
         $structure = CollectionFacade::findByHandle(self::CATEGORY_COLLECTION)?->structure();
 
         if ($structure instanceof CollectionStructure) {
-            foreach ($structure->trees() as $tree) {
+            $trees = $structure->trees();
+
+            foreach (\is_iterable($trees) ? $trees : [] as $tree) {
                 $nodes = $tree instanceof CollectionTree ? $tree->tree() : [];
 
                 if (\is_array($nodes)) {
