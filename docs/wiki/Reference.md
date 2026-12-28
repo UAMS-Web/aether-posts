@@ -18,11 +18,11 @@ The add-on requires [`uams-web/aether-shared`](https://github.com/UAMS-Web/aethe
 
 Served as each collection's own blueprints, with the handles unchanged.
 
-| Collection | Blueprints |
+| Collection | Blueprints, as the Control Panel names them |
 | --- | --- |
-| `posts` | `post`, `news_release`, `audio`, `video` |
-| `post_categories` | `post_category` |
-| `post_tags` | `post_tag` |
+| `posts` | Standard Post (`post`), News Release (`news_release`), Audio Post (`audio`), Video Post (`video`) |
+| `post_categories` | Post Category (`post_category`) |
+| `post_tags` | Post Tag (`post_tag`) |
 
 A host's own `resources/blueprints/vendor/collections/<collection>/` still wins over the add-on's copy.
 
@@ -63,7 +63,14 @@ The `content` field of the `post` and `news_release` blueprints is the `article_
 
 ### news_home
 
-`{{ news_home }}` backs the newsroom home template. It reads the home entry's `sections` grid and `lead_count` and returns the `lead` posts, the resolved `sections` (each with its `posts` and an archive link) and a `no_results` flag. A post shown in the lead is not repeated in a section, and an earlier section wins over a later one.
+`{{ news_home }}` backs the newsroom home template. It reads the home entry's `sections` grid and `lead_count` and returns the `lead` posts, the resolved `sections` and a `no_results` flag. A post shown in the lead is not repeated in a section, and an earlier section wins over a later one.
+
+| Parameter | Effect |
+| --- | --- |
+| `lead_count` | The number of lead posts. A tag parameter wins over the home entry's `lead_count` field; a missing value, or one below 1, gives 5. |
+| `sections` | The section rows. A tag parameter wins over the home entry's `sections` field. |
+
+Each section row holds a `section_heading`, a `category` (a `post_categories` entry) and a `count`; a row with no positive `count` shows 4 posts. A section lists the posts of its category and of that category's sub-categories. Each resolved section returns `heading`, `posts`, `category_name` and `category_url`, the last two for the "View the Full List" link.
 
 ```antlers
 {{ news_home }}
@@ -76,7 +83,7 @@ The `content` field of the `post` and `news_release` blueprints is the `article_
 
 ### news_springboard
 
-`{{ news_springboard }}` reads the springboard entry's `sections` grid, each row a category slot with a heading, a `post_categories` category and an item count. It returns the resolved `sections` and a `no_results` flag, with no post repeated across sections.
+`{{ news_springboard }}` reads the springboard entry's `sections` grid, each row a category slot with a `section_heading`, a `post_categories` `category` and a `count` of 4 when none is set. A `sections` tag parameter wins over the entry's field. It returns the resolved `sections` (each with `heading`, `posts`, `category_name` and `category_url`, and the posts of the category's sub-categories included) and a `no_results` flag, with no post repeated across sections.
 
 ### uams_news
 
@@ -85,20 +92,34 @@ The `content` field of the `post` and `news_release` blueprints is the `article_
 | Parameter | Effect |
 | --- | --- |
 | `format` | The block's format; `full` resolves one entry. |
-| `source_sites` | The sites to read from. |
-| `category` | Limits the posts to one category and its sub-categories, as they are arranged in the category tree (sub-categories are included from v0.6.0). |
-| `count`, `offset` | Maximum results and the number to skip. Cards, Grid, and Side-by-Side use fixed limits of four, three, and one. |
+| `source_sites` | The sites to read from: `news`, `current` (the site being rendered), or both. An empty selection reads the `news` site, and a handle that is not a configured site is dropped. |
+| `category` | Limits the posts to one category or to several, each with its sub-categories as they are arranged in the category tree (sub-categories are included from v0.6.0). With no category, the posts are not filtered. |
+| `count`, `offset` | Maximum results and the number to skip. Cards, Grid, and Side-by-Side use fixed limits of four, three, and one; any other format uses `count`, or 3 when none is given. |
+| `block_id` | The id of the News block's set. The tag reads the saved count and category from that set on the current page. Since v0.4.1. |
+| `require_featured_image` | When true, keeps only the posts that would show a cover image in the chosen format, before the count and offset apply. |
 | `article_id` | The post to resolve in the `full` format. |
 | `article_from_context` | When true, Full reads the saved article ID from the block if `article_id` was omitted. The bundled News block sets this flag. Since v0.3.6. |
-| `as` | The alias the entries are returned under. |
+| `as` | The alias the entries are returned under. It defaults to `news_item`. |
 
 It also returns `no_results`, `total_results`, and `category_name` and `category_url` for the "View the Full List" link.
 
 ### news_archive
 
-`{{ news_archive }}` is the paginated listing that every hub "More" link resolves to: published posts, sticky first and then newest, filterable by organization, by type (`post`, `audio`, `video` or `news_release`) and by source (newsroom, local or both).
+`{{ news_archive }}` is the paginated listing that every hub "More" link resolves to: published posts, sticky first and then newest, filterable by organization, by type (`post`, `audio`, `video` or `news_release`), by category and by source (newsroom, local or both).
 
-Each filter is read from the query string first (`?type=video&source=newsroom&page=2`), and a tag parameter of the same name forces a value. The `organization` and `per_page` parameters are tag parameters too.
+| Parameter | Effect |
+| --- | --- |
+| `source` | `newsroom`, `local` or `both`. Any other value reads as `both`, which is also the default. |
+| `type` | One post blueprint handle. Any other value, or none, applies no type filter. |
+| `organization` | The organization entry to list. See the default below. |
+| `category` | A category entry, or several. Lists the posts of those categories and of their sub-categories. |
+| `per_page` | Posts per page. A positive number; the default is 10. |
+| `page` | The page number, read from `?page=` when the parameter is absent. |
+| `as` | The alias the posts are returned under. It defaults to `posts`. |
+
+For `source` and `type`, a non-empty tag parameter wins, and the query string (`?type=video&source=newsroom`) is read only when the parameter is absent or blank. Both are trimmed and lower-cased. The `organization`, `category` and `per_page` parameters are tag parameters only.
+
+The tag returns the posts under the alias, `no_results`, `total_results`, `active_type` (the recognized type, else empty), `active_source` and a `paginate` set with `current_page`, `total_pages`, `prev_page` and `next_page`. The pagination links carry the active filters.
 
 The organization defaults to the current site's department organization, read through the `DepartmentHubOrganizationLookup` contract from `aether-shared`. A site with no organization, or a host that binds no lookup, gets an unscoped newsroom listing rather than an empty page.
 
@@ -120,12 +141,12 @@ The organization defaults to the current site's department organization, read th
 | `is_hub` | True when the site has a department organization. |
 | `organization` | The organization entry, for a hub site. |
 | `lead` | The lead posts, sticky first. |
-| `sections` | One section per post type, each with `type`, `heading` and `posts`, offset past the lead. |
+| `sections` | One section per post type, each with `type`, `heading` and `posts`, offset past the lead. The four sections are News (`post`), Videos (`video`), Podcasts (`audio`) and News Releases (`news_release`), four posts each; a type with no posts is left out. |
 | `leadership` | The people who hold a mapped leadership role, read through `DepartmentHubPeopleLookup::resolveLeadership()`. |
 | `has_people` | True when `leadership` is not empty. |
 | `no_results` | True when the lead and every section are empty. |
 
-The lead count is the `lead_count` parameter, else the hub entry's `lead_count` field, else 5; a value below 1 or a non-number falls back to 5.
+The lead count is the `lead_count` parameter, else the hub entry's `lead_count` field, else 5; a value below 1 or a non-number falls back to 5. On a site that is not a hub, `is_hub` and `has_people` are false, `no_results` is true, and `lead`, `sections` and `leadership` are empty.
 
 **A host with no lookups bound.** A host that binds no organization lookup has no hub sites: `is_hub` is false and the template shows its base listing. A host that binds an organization lookup but no people lookup renders the hub with no leadership zone. Neither case raises an error. `aether-people` provides both lookups.
 
@@ -151,7 +172,7 @@ The route is registered under every site's URL prefix, and each request decides 
 
 ## Computed fields
 
-- **Reverse references.** Each post exposes the posts that name it in their `related_posts` override, derived when the entry is read. The editor of one post sets `related_posts`; the other post gains the reverse link without being edited.
+- **Reverse references.** Each post exposes `referenced_by_posts`: the posts that name it in their `related_posts` override, derived when the entry is read. The editor of one post sets `related_posts`; the other post gains the reverse link without being edited.
 - **Related news.** Since v0.6.0. On a host that has the `clinical_expertise` and `clinical_locations` collections, each of their entries exposes `related_news`: the four newest published posts, from any site, that name the entry in their `areas_of_expertise` or `clinical_locations` field. "Editors Only" and password-protected posts are left out for every reader. A localized entry also reads the posts that name the entry it came from. The value is empty when no post names the entry.
 - **Reading metrics.** Since v0.3.0. Each post exposes `word_count` and `reading_time`, derived when the entry is read.
 
@@ -165,7 +186,7 @@ Since v0.2.0. Saving a published `news_release` entry makes its PDF; removing th
 | Node and Chrome on the server that saves releases | Browsershot drives headless Chrome through Node. See [Browsershot's requirements](https://spatie.be/docs/browsershot/v5/requirements). |
 | `laravel-pdf.browsershot.node_binary` and `chrome_path` | The config keys that point at Node and Chrome when they are not on the default path. |
 
-When the PDF cannot be made, the release still saves, the error is written to the application log as `NewsReleasePdfGenerator: failed to generate or store PDF`, and the Control Panel shows an error toast. See [Troubleshooting](Troubleshooting.md#a-news-release-saves-but-its-pdf-could-not-be-generated).
+When Chrome or Node cannot draw the PDF, or it cannot be stored, the release still saves, the error is written to the application log as `NewsReleasePdfGenerator: failed to generate or store PDF`, and the Control Panel shows an error toast. A missing `news_releases` asset container logs `NewsReleasePdfGenerator: asset container not found`, and a PDF template that cannot be rendered logs `GenerateNewsReleasePdf: listener failed`; neither shows a toast. See [Troubleshooting](Troubleshooting.md#a-news-release-saves-but-its-pdf-could-not-be-generated).
 
 The PDF template is `resources/views/pdf/news_release.antlers.html`. Like the other templates, it yields to a copy at the same path in the host's `resources/views`.
 

@@ -35,9 +35,11 @@ The news release was saved, but its PDF could not be generated. Check that Node 
 
 The application log holds `NewsReleasePdfGenerator: failed to generate or store PDF` with the underlying error.
 
-**Cause:** the PDF is drawn by Chrome, driven through Node, and one of them is missing or not on the path the server user sees. A missing `news_releases` asset container fails the same way.
+**Cause:** the PDF is drawn by Chrome, driven through Node, and one of them is missing or not on the path the server user sees.
 
 **Fix:** install Node and Chrome on the server that saves news releases, or point `laravel-pdf.browsershot.node_binary` and `laravel-pdf.browsershot.chrome_path` at them. Then save the release again; the release itself was saved, so only the PDF is missing. Since v0.2.0.
+
+**Two other failures show no toast and leave only a log line.** A missing `news_releases` asset container logs `NewsReleasePdfGenerator: asset container not found` and stores nothing. A PDF template that cannot be rendered logs `GenerateNewsReleasePdf: listener failed`, followed by the error's message. In both cases the release is saved without a PDF, so check the application log when a release has none. Create the `news_releases` container, or fix the template copy in the host's `resources/views/pdf/`, and save the release again.
 
 ## Fixed
 
