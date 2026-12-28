@@ -119,7 +119,7 @@ It also returns `no_results`, `total_results`, and `category_name` and `category
 
 For `source` and `type`, a non-empty tag parameter wins, and the query string (`?type=video&source=newsroom`) is read only when the parameter is absent or blank. Both are trimmed and lower-cased. The `organization`, `category` and `per_page` parameters are tag parameters only.
 
-The tag returns the posts under the alias, `no_results`, `total_results`, `active_type` (the recognized type, else empty), `active_source` and a `paginate` set with `current_page`, `total_pages`, `prev_page` and `next_page`. The pagination links carry the active filters.
+The tag returns the posts under the alias, `no_results`, `total_results`, `active_type` (the recognized type, else empty), `active_source` and a `paginate` set with `current_page`, `total_pages`, `prev_page` and `next_page`. The pagination links carry the filters that arrived in the query string.
 
 The organization defaults to the current site's department organization, read through the `DepartmentHubOrganizationLookup` contract from `aether-shared`. A site with no organization, or a host that binds no lookup, gets an unscoped newsroom listing rather than an empty page.
 
@@ -186,7 +186,7 @@ Since v0.2.0. Saving a published `news_release` entry makes its PDF; removing th
 | Node and Chrome on the server that saves releases | Browsershot drives headless Chrome through Node. See [Browsershot's requirements](https://spatie.be/docs/browsershot/v5/requirements). |
 | `laravel-pdf.browsershot.node_binary` and `chrome_path` | The config keys that point at Node and Chrome when they are not on the default path. |
 
-When Chrome or Node cannot draw the PDF, or it cannot be stored, the release still saves, the error is written to the application log as `NewsReleasePdfGenerator: failed to generate or store PDF`, and the Control Panel shows an error toast. A missing `news_releases` asset container logs `NewsReleasePdfGenerator: asset container not found`, and a PDF template that cannot be rendered logs `GenerateNewsReleasePdf: listener failed`; neither shows a toast. See [Troubleshooting](Troubleshooting.md#a-news-release-saves-but-its-pdf-could-not-be-generated).
+When Chrome or Node cannot draw the PDF, or it cannot be stored, the release still saves, the error is written to the application log as `NewsReleasePdfGenerator: failed to generate or store PDF`, and the Control Panel shows an error toast. Other failures, such as a missing `news_releases` asset container (`NewsReleasePdfGenerator: asset container not found`), a release with no publish date or slug (`NewsReleasePdfGenerator: could not build PDF storage path`) and a PDF template that cannot be rendered (`GenerateNewsReleasePdf: listener failed`), log a warning and show no toast. See [Troubleshooting](Troubleshooting.md#a-news-release-saves-but-its-pdf-could-not-be-generated).
 
 The PDF template is `resources/views/pdf/news_release.antlers.html`. Like the other templates, it yields to a copy at the same path in the host's `resources/views`.
 

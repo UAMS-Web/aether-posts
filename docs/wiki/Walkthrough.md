@@ -6,7 +6,7 @@ It assumes the add-on is installed (see [Installation (README)](https://github.c
 
 Open **Collections**, then **Post Categories**, and create an entry. The form is the Post Category blueprint (`post_category`), with a title and a slug. A category with no parent is a top-level category.
 
-To make a sub-category, drag the category under another in the collection's tree. Statamic keeps the parent in that tree, not in the entry, and the add-on reads it from there. Since v0.6.0, a News block, the news archive and the home and springboard sections that select a category also list the posts of its sub-categories, at every depth.
+To make a sub-category, drag the category under another in the collection's tree. Statamic keeps the parent in that tree rather than in the entry, and the add-on reads it from there (a `parent` value stored in an imported entry still counts). Since v0.6.0, a News block, the news archive and the home and springboard sections that select a category also list the posts of its sub-categories, at every depth.
 
 ## 2. Create a tag
 
