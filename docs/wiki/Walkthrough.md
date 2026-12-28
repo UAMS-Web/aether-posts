@@ -4,15 +4,17 @@ It assumes the add-on is installed (see [Installation (README)](https://github.c
 
 ## 1. Create a category
 
-Open **Collections**, then **Post Categories**, and create an entry. The form is the `post_category` blueprint, with a title and a slug. A category with no parent is a top-level category.
+Open **Collections**, then **Post Categories**, and create an entry. The form is the Post Category blueprint (`post_category`), with a title and a slug. A category with no parent is a top-level category.
+
+To make a sub-category, drag the category under another in the collection's tree. Statamic keeps the parent in that tree rather than in the entry, and the add-on reads it from there (a `parent` value stored in an imported entry still counts). Since v0.6.0, a News block, the news archive and the home and springboard sections that select a category also list the posts of its sub-categories, at every depth.
 
 ## 2. Create a tag
 
-Open **Post Tags** and create an entry. The form is the `post_tag` blueprint, which has the same title and slug fields.
+Open **Post Tags** and create an entry. The form is the Post Tag blueprint (`post_tag`), which has the same title and slug fields.
 
 ## 3. Create a post
 
-Open **Posts** and create an entry. The collection offers four blueprints: `post`, `news_release`, `audio` and `video`. Choose `post` for an ordinary article.
+Open **Posts** and create an entry. The collection offers four blueprints, which the Control Panel names Standard Post (`post`), News Release (`news_release`), Audio Post (`audio`) and Video Post (`video`). Choose Standard Post for an ordinary article.
 
 Fill in the title, then pick the category and the tag you created in steps 1 and 2. They are the `post_categories` and `post_tags` fields, from the `uamsweb_post_subject_matter` fieldset.
 
