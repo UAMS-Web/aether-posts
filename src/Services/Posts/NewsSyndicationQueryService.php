@@ -606,6 +606,7 @@ class NewsSyndicationQueryService
 
         // Read each site's tree once: the number of reads follows the sites, not the categories
         // The add-on's own category collection always exists once its entries are queried; the null-safe call only narrows the facade's nullable return for static analysis.
+        // owner: @joshdaugherty, review: 2027-06-28
         // @pest-mutate-ignore: RemoveNullSafeOperator
         $structure = CollectionFacade::findByHandle(self::CATEGORY_COLLECTION)?->structure();
 
@@ -614,6 +615,7 @@ class NewsSyndicationQueryService
 
             foreach (\is_iterable($trees) ? $trees : [] as $tree) {
                 // A collection structure yields collection trees only; the check only narrows the untyped value for static analysis.
+                // owner: @joshdaugherty, review: 2027-06-28
                 // @pest-mutate-ignore: InstanceOfToTrue
                 $nodes = $tree instanceof CollectionTree ? $tree->tree() : [];
 
@@ -657,9 +659,11 @@ class NewsSyndicationQueryService
     {
         foreach ($nodes as $node) {
             // A collection tree holds only entry nodes, so this guard narrows the untyped array for static analysis and never skips one.
+            // owner: @joshdaugherty, review: 2027-06-28
             // @pest-mutate-ignore: BooleanOrToBooleanAnd
             if (! \is_array($node) || ! \is_string($node['entry'] ?? null)) {
                 // Never reached for the reason above, so no input can tell a skip from a stop.
+                // owner: @joshdaugherty, review: 2027-06-28
                 // @pest-mutate-ignore: ContinueToBreak
                 continue;
             }
