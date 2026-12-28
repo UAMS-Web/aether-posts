@@ -11,7 +11,7 @@ fields:
     field: aether-shared::uamsweb_common.subject_matter
     config:
       display: 'Concepts Mentioned'
-      instructions: 'Indicates that the news release contains a reference to, but is not necessarily about a concept.'
+      instructions: 'Indicates that the post contains a reference to, but is not necessarily about a concept.'
       localizable: false
   -
     handle: post_categories
