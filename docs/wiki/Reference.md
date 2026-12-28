@@ -172,7 +172,7 @@ The route is registered under every site's URL prefix, and each request decides 
 
 ## Computed fields
 
-- **Reverse references.** Each post exposes `referenced_by_posts`: the posts that name it in their `related_posts` override, derived when the entry is read. The editor of one post sets `related_posts`; the other post gains the reverse link without being edited.
+- **Reverse references.** Each post exposes `referenced_by_posts`: the posts that name it in their `related_posts` field, derived when the entry is read. The editor of one post sets `related_posts`; the other post gains the reverse link without being edited.
 - **Related news.** Since v0.6.0. On a host that has the `clinical_expertise` and `clinical_locations` collections, each of their entries exposes `related_news`: the four newest published posts, from any site, that name the entry in their `areas_of_expertise` or `clinical_locations` field. "Editors Only" and password-protected posts are left out for every reader. A localized entry also reads the posts that name the entry it came from. The value is empty when no post names the entry.
 - **Reading metrics.** Since v0.3.0. Each post exposes `word_count` and `reading_time`, derived when the entry is read.
 
