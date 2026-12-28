@@ -9,6 +9,8 @@ use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\Site;
+use Statamic\Structures\CollectionStructure;
+use Statamic\Structures\CollectionTree;
 use UAMSWebAetherPosts\Services\Posts\NewsSyndicationQueryService;
 
 covers(NewsSyndicationQueryService::class);
@@ -296,6 +298,71 @@ it('filters by a category and every category below it', function (): void {
 
     expect(nsqQueryIds(['cat-root']))->toBe(['p-root', 'p-grand'])
         ->and(nsqQueryIds(['cat-child']))->toBe(['p-grand']);
+});
+
+/**
+ * Arrange the saved `post_categories` entries in the collection's own tree, as the Control
+ * Panel does: the collection becomes structured and no entry stores a `parent`.
+ *
+ * @param  array<int, array<string, mixed>>  $nodes  Tree nodes, each an `entry` id with optional `children`
+ */
+function nsqArrangeCategoryTree(array $nodes, string $site = 'default'): void
+{
+    /** @var EntriesCollection $categories */
+    $categories = CollectionFacade::findByHandle('post_categories');
+    $categories->structureContents(['root' => false]);
+    $categories->save();
+
+    $structure = mustBe(CollectionStructure::class, $categories->structure(), 'the categories structure');
+    $tree = mustBe(CollectionTree::class, $structure->in($site), 'the categories tree');
+    $tree->tree($nodes);
+    $tree->save();
+}
+
+it('lists the posts of a sub-category arranged in the collection tree, with no stored parent', function (): void {
+    nsqCategory('cat-root');
+    nsqCategory('cat-child');
+    nsqCategory('cat-other');
+    nsqArrangeCategoryTree([
+        ['entry' => 'cat-root', 'children' => [['entry' => 'cat-child']]],
+        ['entry' => 'cat-other'],
+    ]);
+
+    nsqPost('p-root', '2024-03-01', ['post_categories' => ['cat-root']]);
+    nsqPost('p-child', '2024-02-01', ['post_categories' => ['cat-child']]);
+    nsqPost('p-other', '2024-01-01', ['post_categories' => ['cat-other']]);
+
+    expect(nsqQueryIds(['cat-root']))->toBe(['p-root', 'p-child'])
+        ->and(nsqQueryIds(['cat-child']))->toBe(['p-child']);
+});
+
+it('lists the posts of a sub-category two levels down in the collection tree', function (): void {
+    nsqCategory('cat-root');
+    nsqCategory('cat-child');
+    nsqCategory('cat-grand');
+    nsqArrangeCategoryTree([
+        ['entry' => 'cat-root', 'children' => [['entry' => 'cat-child', 'children' => [['entry' => 'cat-grand']]]]],
+    ]);
+
+    nsqPost('p-grand', '2024-02-01', ['post_categories' => ['cat-grand']]);
+
+    expect(nsqQueryIds(['cat-root']))->toBe(['p-grand'])
+        ->and(nsqQueryIds(['cat-child']))->toBe(['p-grand']);
+});
+
+it('still reads a stored parent next to the collection tree', function (): void {
+    nsqCategory('cat-root');
+    nsqCategory('cat-imported', 'cat-root');
+    nsqCategory('cat-child');
+    nsqArrangeCategoryTree([
+        ['entry' => 'cat-root', 'children' => [['entry' => 'cat-child']]],
+        ['entry' => 'cat-imported'],
+    ]);
+
+    nsqPost('p-imported', '2024-02-01', ['post_categories' => ['cat-imported']]);
+    nsqPost('p-child', '2024-01-01', ['post_categories' => ['cat-child']]);
+
+    expect(nsqQueryIds(['cat-root']))->toBe(['p-imported', 'p-child']);
 });
 
 it('reads a parent only from post categories, never from another collection', function (): void {

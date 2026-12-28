@@ -86,7 +86,7 @@ The `content` field of the `post` and `news_release` blueprints is the `article_
 | --- | --- |
 | `format` | The block's format; `full` resolves one entry. |
 | `source_sites` | The sites to read from. |
-| `category` | Limits the posts to one category. |
+| `category` | Limits the posts to one category and its sub-categories, as they are arranged in the category tree (sub-categories are included from v0.5.3). |
 | `count`, `offset` | Maximum results and the number to skip. Cards, Grid, and Side-by-Side use fixed limits of four, three, and one. |
 | `article_id` | The post to resolve in the `full` format. |
 | `article_from_context` | When true, Full reads the saved article ID from the block if `article_id` was omitted. The bundled News block sets this flag. Since v0.3.6. |
