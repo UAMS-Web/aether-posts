@@ -463,6 +463,26 @@ it('carries only entries of the posts collection', function (): void {
     expect(feedItemTitles(renderFeed('default')))->toBe(['Post a']);
 });
 
+it('writes the channel language as a hyphenated, lower-case code', function (string $stored, string $expected): void {
+    $site = Mockery::mock(Statamic\Sites\Site::class);
+    $site->shouldReceive('name')->andReturn('Example');
+    $site->shouldReceive('absoluteUrl')->andReturn('https://example.test/');
+    $site->shouldReceive('lang')->andReturn($stored);
+    $site->shouldReceive('handle')->andReturn('default');
+    $site->shouldReceive('locale')->andReturn('en_US');
+    Site::partialMock()->shouldReceive('current')->andReturn($site);
+
+    /** @var SimpleXMLElement $xml */
+    $xml = simplexml_load_string((string) (new PostsFeedController)()->getContent());
+
+    expect((string) $xml->channel->language)->toBe($expected);
+})->with([
+    'underscore and capitals' => ['en_US', 'en-us'],
+    'lower-case underscore' => ['en_us', 'en-us'],
+    'hyphen and capitals' => ['en-US', 'en-us'],
+    'language only' => ['en', 'en'],
+]);
+
 it('does not double the slash when the site address already ends in one', function (): void {
     $site = Mockery::mock(Statamic\Sites\Site::class);
     $site->shouldReceive('name')->andReturn('Example');
