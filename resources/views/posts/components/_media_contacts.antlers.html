@@ -38,11 +38,16 @@
 	{{ media_contact }}
 		{{ unless no_results }}
 			{{# `people` is an `entries` relation, so it augments to a `StatusQueryBuilder`.
-				`| count` counts its published entries, which is what the loop below will
-				actually emit, so a term whose contacts are all unpublished renders no
+				The first loop counts the published entries that pass the shared person check
+				(`visibility_level`, the field `aether-people` adds), which is what the list
+				below will actually emit, so a term whose contacts are all unpublished renders no
 				heading over an empty list (UAMS-Web/uams-statamic-archive#1693, UAMS-Web/uams-statamic-archive#2422; same gate as the clinical
 				provider lens, UAMS-Web/uams-statamic-archive#1684). #}}
-			{{ $people_count = people | count }}
+			{{ $people_count = 0 }}
+			{{ people }}
+				{{ $person_level = visibility_level:value ?? visibility_level ?? 'full' }}
+				{{ if !no_results && $person_level != 'withheld' }}{{ $people_count += 1 }}{{ /if }}
+			{{ /people }}
 
 			{{ if $people_count > 0 }}
 				{{ $lvl = heading_level ?? 2 }}
@@ -50,6 +55,8 @@
 				<h{{ $lvl }}{{ if heading_class }} class="{{ heading_class }}"{{ /if }}>{{ $heading_text }}</h{{ $lvl }}>
 				<ul class="media-contacts-list">
 					{{ people }}
+						{{ $person_level = visibility_level:value ?? visibility_level ?? 'full' }}
+						{{ if $person_level != 'withheld' }}
 						<li>
 							<address{{ if address_class }} class="{{ address_class }}"{{ /if }}>
 								<strong itemprop="name">{{ title | sanitize }}</strong><br>
@@ -64,6 +71,7 @@
 								{{ /if }}
 							</address>
 						</li>
+						{{ /if }}
 					{{ /people }}
 				</ul>
 			{{ /if }}
