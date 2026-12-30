@@ -176,6 +176,10 @@ The route is registered under every site's URL prefix, and each request decides 
 - **Related news.** Since v0.6.0. On a host that has the `clinical_expertise` and `clinical_locations` collections, each of their entries exposes `related_news`: the four newest published posts, from any site, that name the entry in their `areas_of_expertise` or `clinical_locations` field. "Editors Only" and password-protected posts are left out for every reader. A localized entry also reads the posts that name the entry it came from. The value is empty when no post names the entry.
 - **Reading metrics.** Since v0.3.0. Each post exposes `word_count` and `reading_time`, derived when the entry is read.
 
+## News release media contacts
+
+The media contacts of a news release are the published people in the chosen group that the shared person check accepts. The heading counts the people listed.
+
 ## News release PDFs
 
 Since v0.2.0. Saving a published `news_release` entry makes its PDF; removing the entry from public view, or deleting it, removes the PDF. A release that is Editors Only or password protected has no PDF: saving it removes one made earlier. The file is stored in the `news_releases` asset container as `{date}_{slug}.pdf`, and the entry's `news_release_pdf` field points at it.
