@@ -149,16 +149,16 @@ beforeEach(function (): void {
 });
 
 /**
- * A view name the test's own stub folder serves.
+ * A view of the test's own stub folder, rendered with its whitespace collapsed.
  *
- * @return view-string
+ * @param  array<string, mixed>  $data
  */
-function sizedImageView(string $name): string
+function sizedImageRender(string $name, array $data): string
 {
     /** @var view-string $view */
     $view = $name;
 
-    return $view;
+    return (string) preg_replace('/\s+/', ' ', View::make($view, $data)->render());
 }
 
 /**
@@ -170,7 +170,7 @@ function sizedImageNews(string $format, array $post): string
 {
     SizedImageNews::$items = [$post];
 
-    return (string) preg_replace('/\s+/', ' ', View::make(sizedImageView('sized_news'), ['format' => $format, 'hide_img' => false, 'hide_meta' => true])->render());
+    return sizedImageRender('sized_news', ['format' => $format, 'hide_img' => false, 'hide_meta' => true]);
 }
 
 it('sizes the image of each News layout to the width it is shown at', function (string $format, string $fragment): void {
@@ -197,7 +197,7 @@ it('sizes the background of the side by side layout, and uses the 4:3 image wher
 });
 
 it('sizes the post card image and keeps its lazy loading and alternative text', function (): void {
-    $html = (string) preg_replace('/\s+/', ' ', View::make(sizedImageView('sized_card'), sizedImagePost())->render());
+    $html = sizedImageRender('sized_card', sizedImagePost());
 
     expect($html)->toContain('src="/img/photo/w455" srcset="/img/photo/w455 455w, /img/photo/w910 910w" sizes="(min-width: 456px) 455px, 100vw"')
         ->toContain('alt="A clinic"')
@@ -217,7 +217,7 @@ it('prints an SVG or a GIF as it is stored, in every template', function (string
     expect(sizedImageNews('side', $post))->toContain(".news-side-image-p1 { background-image: url(\"{$stored}\"); }")
         ->not->toContain('image-set');
 
-    $card = (string) preg_replace('/\s+/', ' ', View::make(sizedImageView('sized_card'), $post)->render());
+    $card = sizedImageRender('sized_card', $post);
 
     expect($card)->toContain("src=\"{$stored}\"")->not->toContain('srcset');
 })->with(['svg', 'gif', 'SVG']);
