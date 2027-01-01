@@ -1,0 +1,28 @@
+{{#
+	@name Side by side image style
+	@desc Prints the `style` element that gives a news item's side by side image its background, sized
+	      to the width the image column shows at each window width (UAMS-Web/aether-posts#249). The
+	      column is the full window below 768 px and half of it from 768 px up. An SVG or a GIF prints
+	      its stored address alone.
+	@param class    The class of the element that carries the background.
+	@param src_id   The asset's id, which glide resizes.
+	@param src_url  The asset's stored address.
+	@param ext      The asset's extension.
+#}}
+{{ $ext_lower = ext | lower }}
+<style nonce="{{ csp_nonce }}">
+{{ if ! src_id || $ext_lower == 'svg' || $ext_lower == 'gif' }}
+	.{{ class }} { background-image: url("{{ src_url }}"); }
+{{ else }}
+	{{ $s1 = {glide :src="src_id" w="576" absolute="false"} }}{{ $s1x2 = {glide :src="src_id" w="1152" absolute="false"} }}
+	{{ $s2 = {glide :src="src_id" w="768" absolute="false"} }}{{ $s2x2 = {glide :src="src_id" w="1536" absolute="false"} }}
+	{{ $s3 = {glide :src="src_id" w="992" absolute="false"} }}{{ $s3x2 = {glide :src="src_id" w="1984" absolute="false"} }}
+	{{ $s4 = {glide :src="src_id" w="1200" absolute="false"} }}{{ $s4x2 = {glide :src="src_id" w="2400" absolute="false"} }}
+	.{{ class }} { background-image: url("{{ $s1 }}"); background-image: image-set(url("{{ $s1 }}") 1x, url("{{ $s1x2 }}") 2x); }
+	@media (min-width: 576px) { .{{ class }} { background-image: url("{{ $s2 }}"); background-image: image-set(url("{{ $s2 }}") 1x, url("{{ $s2x2 }}") 2x); } }
+	@media (min-width: 768px) { .{{ class }} { background-image: url("{{ $s1 }}"); background-image: image-set(url("{{ $s1 }}") 1x, url("{{ $s1x2 }}") 2x); } }
+	@media (min-width: 992px) { .{{ class }} { background-image: url("{{ $s2 }}"); background-image: image-set(url("{{ $s2 }}") 1x, url("{{ $s2x2 }}") 2x); } }
+	@media (min-width: 1200px) { .{{ class }} { background-image: url("{{ $s3 }}"); background-image: image-set(url("{{ $s3 }}") 1x, url("{{ $s3x2 }}") 2x); } }
+	@media (min-width: 1500px) { .{{ class }} { background-image: url("{{ $s4 }}"); background-image: image-set(url("{{ $s4 }}") 1x, url("{{ $s4x2 }}") 2x); } }
+{{ /if }}
+</style>

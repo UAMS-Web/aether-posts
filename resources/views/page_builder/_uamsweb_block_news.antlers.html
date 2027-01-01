@@ -97,7 +97,7 @@
 														{{ $fi_creator = featured_image_16_9:creator }}{{ $fi_creator_org = featured_image_16_9:creator_organization }}
 														{{ featured_image_16_9 }}
 															<div class="col-12 col-sm-4 image-container">
-																<img src="{{ url }}" alt="{{ ( cover_image_alt_text_override ? cover_image_alt_text_override : ( alt ?? '' ) ) | sanitize }}">
+																<img {{ partial:posts/components/image_attrs :src_id="id" :src_url="url" :ext="extension" w1="300" w2="510" w3="600" sizes="(min-width: 768px) 300px, 100vw" }} alt="{{ ( cover_image_alt_text_override ? cover_image_alt_text_override : ( alt ?? '' ) ) | sanitize }}">
 																{{ if featured_image_credit_query && $fi_creator }}{{ partial:typography/media_credit :creator="$fi_creator" :creator_organization="$fi_creator_org" }}{{ /if }}
 															</div>
 														{{ /featured_image_16_9 }}
@@ -162,7 +162,7 @@
 														{{ $fi_creator = featured_image_16_9:creator }}{{ $fi_creator_org = featured_image_16_9:creator_organization }}
 														{{ featured_image_16_9 }}
 															<div class="card-img-top">
-																<picture><img src="{{ url }}" alt="{{ ( cover_image_alt_text_override ? cover_image_alt_text_override : ( alt ?? '' ) ) | sanitize }}" itemprop="image"></picture>
+																<picture><img {{ partial:posts/components/image_attrs :src_id="id" :src_url="url" :ext="extension" w1="455" w2="910" sizes="(min-width: 456px) 455px, 100vw" }} alt="{{ ( cover_image_alt_text_override ? cover_image_alt_text_override : ( alt ?? '' ) ) | sanitize }}" itemprop="image"></picture>
 																{{ if featured_image_credit_query && $fi_creator }}{{ partial:typography/media_credit :creator="$fi_creator" :creator_organization="$fi_creator_org" }}{{ /if }}
 															</div>
 														{{ /featured_image_16_9 }}
@@ -240,7 +240,7 @@
 														{{# Capture the featured image credit via scoped `featured_image_16_9:creator` (safe: returns the asset value or null) — NOT a bare `creator` inside the loop below, which falls through to the entry byline array and fatals `strip_tags` (UAMS-Web/uams-statamic-archive#1532). #}}
 														{{ $fi_creator = featured_image_16_9:creator }}{{ $fi_creator_org = featured_image_16_9:creator_organization }}
 														{{ featured_image_16_9 }}
-															<picture itemprop="image"><img src="{{ url }}" alt="{{ ( cover_image_alt_text_override ? cover_image_alt_text_override : ( alt ?? '' ) ) | sanitize }}"></picture>
+															<picture itemprop="image"><img {{ partial:posts/components/image_attrs :src_id="id" :src_url="url" :ext="extension" w1="630" w2="930" w3="1260" w4="1860" sizes="(min-width: 1200px) 630px, (min-width: 992px) 930px, 100vw" }} alt="{{ ( cover_image_alt_text_override ? cover_image_alt_text_override : ( alt ?? '' ) ) | sanitize }}"></picture>
 															{{ if featured_image_credit_query && $fi_creator }}{{ partial:typography/media_credit :creator="$fi_creator" :creator_organization="$fi_creator_org" }}{{ /if }}
 														{{ /featured_image_16_9 }}
 													{{ /if }}
@@ -292,13 +292,16 @@
 								<div class="row">
 									{{# Prefer the 4:3 override where the editor supplied one (UAMS-Web/uams-statamic-archive#1154); fall back to the 16:9 featured image. #}}
 									{{ if $hide_img != true && cover_image_query && ( featured_image_4_3 || featured_image_16_9 ) }}
+										{{ $side_image_class = 'news-side-image-' + id }}
 										{{ if featured_image_4_3 }}
-											{{ featured_image_4_3 }}{{ $side_image_url = url }}{{ $side_image_alt = alt }}{{ /featured_image_4_3 }}{{ $side_creator = featured_image_4_3:creator }}{{ $side_creator_org = featured_image_4_3:creator_organization }}
+											{{ featured_image_4_3 }}{{ $side_image_url = url }}{{ $side_image_id = id }}{{ $side_image_ext = extension }}{{ $side_image_alt = alt }}{{ /featured_image_4_3 }}{{ $side_creator = featured_image_4_3:creator }}{{ $side_creator_org = featured_image_4_3:creator_organization }}
 										{{ else }}
-											{{ featured_image_16_9 }}{{ $side_image_url = url }}{{ $side_image_alt = alt }}{{ /featured_image_16_9 }}{{ $side_creator = featured_image_16_9:creator }}{{ $side_creator_org = featured_image_16_9:creator_organization }}
+											{{ featured_image_16_9 }}{{ $side_image_url = url }}{{ $side_image_id = id }}{{ $side_image_ext = extension }}{{ $side_image_alt = alt }}{{ /featured_image_16_9 }}{{ $side_creator = featured_image_16_9:creator }}{{ $side_creator_org = featured_image_16_9:creator_organization }}
 										{{ /if }}
 										{{ $side_image_label = cover_image_alt_text_override ? cover_image_alt_text_override : ( $side_image_alt ? $side_image_alt : title | striptags ) }}
-										<div class="col-12 col-md-6 image-container" style="background-image: url('{{ $side_image_url }}');" role="img" aria-label="{{ $side_image_label | sanitize }}">
+										<div class="col-12 col-md-6 image-container {{ $side_image_class }}" role="img" aria-label="{{ $side_image_label | sanitize }}">
+											{{# WordPress prints this style element inside the image column, too. #}}
+											{{ partial:posts/components/side_image_style :class="$side_image_class" :src_id="$side_image_id" :src_url="$side_image_url" :ext="$side_image_ext" }}
 											<div class="image-inner-container"></div>
 											{{ if featured_image_credit_query && $side_creator }}{{ partial:typography/media_credit :creator="$side_creator" :creator_organization="$side_creator_org" }}{{ /if }}
 										</div>
@@ -340,7 +343,7 @@
 									{{ $fi_creator = featured_image_16_9:creator }}{{ $fi_creator_org = featured_image_16_9:creator_organization }}
 									{{ featured_image_16_9 }}
 										<div class="news-item-thumbnail" itemprop="image">
-											<img src="{{ url }}" alt="{{ ( cover_image_alt_text_override ? cover_image_alt_text_override : ( alt ?? '' ) ) | sanitize }}">
+											<img {{ partial:posts/components/image_attrs :src_id="id" :src_url="url" :ext="extension" w1="630" w2="1260" sizes="630px" }} alt="{{ ( cover_image_alt_text_override ? cover_image_alt_text_override : ( alt ?? '' ) ) | sanitize }}">
 											{{ if featured_image_credit_query && $fi_creator }}{{ partial:typography/media_credit :creator="$fi_creator" :creator_organization="$fi_creator_org" }}{{ /if }}
 										</div>
 									{{ /featured_image_16_9 }}
