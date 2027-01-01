@@ -299,8 +299,9 @@
 											{{ featured_image_16_9 }}{{ $side_image_url = url }}{{ $side_image_id = id }}{{ $side_image_ext = extension }}{{ $side_image_alt = alt }}{{ /featured_image_16_9 }}{{ $side_creator = featured_image_16_9:creator }}{{ $side_creator_org = featured_image_16_9:creator_organization }}
 										{{ /if }}
 										{{ $side_image_label = cover_image_alt_text_override ? cover_image_alt_text_override : ( $side_image_alt ? $side_image_alt : title | striptags ) }}
-										{{ partial:posts/components/side_image_style :class="$side_image_class" :src_id="$side_image_id" :src_url="$side_image_url" :ext="$side_image_ext" }}
 										<div class="col-12 col-md-6 image-container {{ $side_image_class }}" role="img" aria-label="{{ $side_image_label | sanitize }}">
+											{{# WordPress prints this style element inside the image column, too. #}}
+											{{ partial:posts/components/side_image_style :class="$side_image_class" :src_id="$side_image_id" :src_url="$side_image_url" :ext="$side_image_ext" }}
 											<div class="image-inner-container"></div>
 											{{ if featured_image_credit_query && $side_creator }}{{ partial:typography/media_credit :creator="$side_creator" :creator_organization="$side_creator_org" }}{{ /if }}
 										</div>
