@@ -15,8 +15,10 @@
 					<header class="entry-header">
 						<h2 class="entry-title"><a href="{{ url }}">{{ title | strip_tags | sanitize }}</a></h2>
 					</header>
-					{{ if excerpt }}
-						<div class="entry-content clearfix"><p>{{ excerpt | strip_tags | sanitize }}</p></div>
+					{{# A post that stores no excerpt gets WordPress's automatic one: the first 55 words of its body (UAMS-Web/aether-posts#263). #}}
+					{{ entry_excerpt = excerpt ?: automatic_excerpt }}
+					{{ if entry_excerpt }}
+						<div class="entry-content clearfix"><p>{{ entry_excerpt | strip_tags | sanitize }}</p></div>
 					{{ /if }}
 					{{# `| count` gates the loop: an empty relation arrives as a truthy query builder, and looping it would print the post itself as its own category (UAMS-Web/uams-statamic-archive#2026). #}}
 					{{ if post_categories | count }}

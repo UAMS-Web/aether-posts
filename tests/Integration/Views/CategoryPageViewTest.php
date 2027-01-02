@@ -118,3 +118,21 @@ it('prints each post as a linked title, its excerpt and the categories it is fil
         ->toContain('rel="category tag">Ask a Doctor</a>, <a')
         ->toContain('rel="category tag">Nutrition</a>');
 });
+
+it('prints the first 55 words of the body for a post that stores no excerpt, and nothing for one with no text', function (): void {
+    $words = implode(' ', array_map(static fn (int $n): string => 'w'.$n, range(1, 56)));
+    categoryPageEntry('posts', 'two', ['title' => 'Long Body Post', 'content' => '<p>'.$words.'</p>', 'post_categories' => ['cat']]);
+    categoryPageEntry('posts', 'three', ['title' => 'Empty Body Post', 'post_categories' => ['cat']]);
+    categoryPageEntry('posts', 'four', ['title' => 'Stored Wins Post', 'excerpt' => 'Stored words.', 'content' => '<p>Body words.</p>', 'post_categories' => ['cat']]);
+
+    $html = categoryPageHtml();
+    $cut = implode(' ', array_map(static fn (int $n): string => 'w'.$n, range(1, 55)));
+
+    expect($html)->toContain('<div class="entry-content clearfix"><p>'.$cut.' […]</p></div>')
+        ->not->toContain('w56')
+        ->toContain('<p>Stored words.</p>')
+        ->not->toContain('Body words.');
+    // The post with no excerpt and no body prints its title and no excerpt block
+    $empty = strstr((string) strstr($html, 'Empty Body Post'), '</article>', true);
+    expect($empty)->not->toContain('entry-content');
+});

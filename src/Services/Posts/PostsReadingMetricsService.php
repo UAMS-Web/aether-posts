@@ -167,6 +167,21 @@ class PostsReadingMetricsService
     }
 
     /**
+     * The post's own body as plain text, without boilerplates, segment titles or transcripts.
+     *
+     * @param  Entry  $entry  Post entry
+     * @return string Single-space-collapsed text of the `content` field
+     */
+    public function bodyText(
+        Entry $entry
+    ): string {
+        // Read the main bard `content` as plain text and collapse its whitespace
+        return $this->collapseWhitespace(
+            $this->bardPlainText($entry->get('content'))
+        );
+    }
+
+    /**
      * Build aggregated plain text without request-level caching.
      *
      * @param  Entry  $entry  Post entry

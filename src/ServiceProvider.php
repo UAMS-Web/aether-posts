@@ -19,6 +19,7 @@ use UAMSWeb\Aether\Shared\Assets\AugmentedAssetHook;
 use UAMSWebAetherPosts\Http\Controllers\Feed\PostsFeedController;
 use UAMSWebAetherPosts\Listeners\GenerateNewsReleasePdf;
 use UAMSWebAetherPosts\Listeners\RemoveNewsReleasePdfOnDelete;
+use UAMSWebAetherPosts\Services\ComputedFields\Registration\PostsAutomaticExcerptCollectionComputedRegistrar;
 use UAMSWebAetherPosts\Services\ComputedFields\Registration\PostsReadingMetricsCollectionComputedsRegistrar;
 use UAMSWebAetherPosts\Services\ComputedFields\Registration\PostsReverseReferenceComputedsRegistrar;
 use UAMSWebAetherPosts\Services\ComputedFields\Registration\RelatedNewsComputedsRegistrar;
@@ -104,6 +105,9 @@ class ServiceProvider extends AddonServiceProvider
 
         // Expose each post's word count and reading time
         $this->app->make(PostsReadingMetricsCollectionComputedsRegistrar::class)->register();
+
+        // Give a post that stores no excerpt the automatic one WordPress printed
+        $this->app->make(PostsAutomaticExcerptCollectionComputedRegistrar::class)->register();
 
         // Give the `news_releases` assets their `in_use` and `used_by` values
         AugmentedAssetHook::registerPipelineHook(
