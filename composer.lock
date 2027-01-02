@@ -9894,16 +9894,16 @@
         },
         {
             "name": "uams-web/aether-fieldtypes",
-            "version": "v0.9.0",
+            "version": "v0.9.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-fieldtypes.git",
-                "reference": "2e42a6e77b48ac24b5a676bb129b2b92c532ec5d"
+                "reference": "29cfde458ca7f65b3c50e77234132c1b519b5e81"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-fieldtypes/zipball/2e42a6e77b48ac24b5a676bb129b2b92c532ec5d",
-                "reference": "2e42a6e77b48ac24b5a676bb129b2b92c532ec5d",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-fieldtypes/zipball/29cfde458ca7f65b3c50e77234132c1b519b5e81",
+                "reference": "29cfde458ca7f65b3c50e77234132c1b519b5e81",
                 "shasum": ""
             },
             "require": {
@@ -9973,7 +9973,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-fieldtypes/issues",
                 "source": "https://github.com/UAMS-Web/aether-fieldtypes"
             },
-            "time": "2026-12-25T06:02:33+00:00"
+            "time": "2026-12-27T02:44:25+00:00",
+            "published-time": "2026-12-27T02:53:24+00:00"
         },
         {
             "name": "uams-web/aether-geography",
@@ -10270,23 +10271,23 @@
         },
         {
             "name": "uams-web/aether-shared",
-            "version": "v0.16.0",
+            "version": "v0.17.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-shared.git",
-                "reference": "c1d5079a26d63f5c4529ceebdb5f944e368ab066"
+                "reference": "1fbce376457ace728390284c09f4b4f48bb41fcc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-shared/zipball/c1d5079a26d63f5c4529ceebdb5f944e368ab066",
-                "reference": "c1d5079a26d63f5c4529ceebdb5f944e368ab066",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-shared/zipball/1fbce376457ace728390284c09f4b4f48bb41fcc",
+                "reference": "1fbce376457ace728390284c09f4b4f48bb41fcc",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.4",
                 "statamic/cms": "^6.43.2",
                 "uams-web/aether-enums": ">=0.1 <1.0",
-                "uams-web/aether-fieldtypes": ">=0.3 <1.0",
+                "uams-web/aether-fieldtypes": ">=0.9.1 <1.0",
                 "uams-web/aether-geography": ">=0.1 <1.0",
                 "uams-web/aether-scss-importer": ">=0.1.1 <1.0"
             },
@@ -10344,7 +10345,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-shared/issues",
                 "source": "https://github.com/UAMS-Web/aether-shared"
             },
-            "time": "2026-12-26T04:08:50+00:00"
+            "time": "2027-01-02T01:50:06+00:00",
+            "published-time": "2027-01-02T02:30:49+00:00"
         },
         {
             "name": "ueberdosis/tiptap-php",
