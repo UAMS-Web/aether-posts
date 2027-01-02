@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a00fb357a5ef55c12b7033d3768a6571",
+    "content-hash": "45aa9ab8f5dd7ee87f3efa89ae24c1c5",
     "packages": [
         {
             "name": "ajthinking/archetype",
@@ -10053,17 +10053,96 @@
             "time": "2026-12-25T00:34:14+00:00"
         },
         {
-            "name": "uams-web/aether-page-builder",
-            "version": "v0.9.1",
+            "name": "uams-web/aether-media-embeds",
+            "version": "v0.5.1",
             "source": {
                 "type": "git",
-                "url": "https://github.com/UAMS-Web/aether-page-builder.git",
-                "reference": "30b79c8ce4eac9ec8e37d807da981f1b938b720b"
+                "url": "https://github.com/UAMS-Web/aether-media-embeds.git",
+                "reference": "058377dbdc2966b1ecd99960773f3f6f1b4dbdeb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-page-builder/zipball/30b79c8ce4eac9ec8e37d807da981f1b938b720b",
-                "reference": "30b79c8ce4eac9ec8e37d807da981f1b938b720b",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-media-embeds/zipball/058377dbdc2966b1ecd99960773f3f6f1b4dbdeb",
+                "reference": "058377dbdc2966b1ecd99960773f3f6f1b4dbdeb",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4",
+                "statamic/cms": "^6.43.2",
+                "uams-web/aether-enums": ">=0.3 <1.0",
+                "uams-web/aether-geography": ">=0.1 <1.0",
+                "uams-web/aether-page-builder": ">=0.11 <1.0",
+                "uams-web/aether-shared": ">=0.15 <1.0"
+            },
+            "require-dev": {
+                "cweagans/composer-patches": "^2.0",
+                "driftingly/rector-laravel": "^2.6",
+                "larastan/larastan": "^3.13",
+                "laravel/pint": "^1.32",
+                "orchestra/pest-plugin-testbench": "^5.1",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-phpstan": "^5.2",
+                "rector/rector": "^2.7",
+                "uams-web/patches-orchestra-testbench-core": "^1.3.0",
+                "uams-web/patches-pest-plugin-mutate": "^1.7.0"
+            },
+            "type": "statamic-addon",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "UAMSWeb\\Aether\\MediaEmbeds\\ServiceProvider"
+                    ]
+                },
+                "statamic": {
+                    "name": "Aether Media Embeds",
+                    "description": "Video and audio URL rules, RSS feed reading, a lite video facade and podcast episode sync."
+                },
+                "composer-exit-on-patch-failure": true
+            },
+            "autoload": {
+                "psr-4": {
+                    "UAMSWeb\\Aether\\MediaEmbeds\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "UAMS Web Services"
+                },
+                {
+                    "name": "Josh Daugherty",
+                    "role": "Web Developer"
+                }
+            ],
+            "description": "Video and audio URL rules, RSS feed reading, a lite video facade and podcast episode sync for UAMS Statamic sites.",
+            "homepage": "https://github.com/UAMS-Web/aether-media-embeds",
+            "keywords": [
+                "statamic",
+                "statamic-addon"
+            ],
+            "support": {
+                "issues": "https://github.com/UAMS-Web/aether-media-embeds/issues",
+                "source": "https://github.com/UAMS-Web/aether-media-embeds"
+            },
+            "time": "2027-01-01T14:17:55+00:00",
+            "published-time": "2027-01-01T14:23:22+00:00"
+        },
+        {
+            "name": "uams-web/aether-page-builder",
+            "version": "v0.13.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/UAMS-Web/aether-page-builder.git",
+                "reference": "90aae875d1e6731945af61cf77b5ad4609efd4a7"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-page-builder/zipball/90aae875d1e6731945af61cf77b5ad4609efd4a7",
+                "reference": "90aae875d1e6731945af61cf77b5ad4609efd4a7",
                 "shasum": ""
             },
             "require": {
@@ -10126,7 +10205,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-page-builder/issues",
                 "source": "https://github.com/UAMS-Web/aether-page-builder"
             },
-            "time": "2026-12-15T15:35:49+00:00"
+            "time": "2027-01-01T19:05:57+00:00",
+            "published-time": "2027-01-01T19:11:56+00:00"
         },
         {
             "name": "uams-web/aether-scss-importer",
