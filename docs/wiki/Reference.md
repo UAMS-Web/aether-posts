@@ -10,6 +10,7 @@ The add-on requires [`uams-web/aether-shared`](https://github.com/UAMS-Web/aethe
 - [Computed fields](#computed-fields)
 - [News release PDFs](#news-release-pdfs)
 - [News release assets](#news-release-assets)
+- [News release media contacts](#news-release-media-contacts)
 - [News block](#news-block)
 - [Templates](#templates)
 - [Example](#example)
@@ -28,7 +29,7 @@ A host's own `resources/blueprints/vendor/collections/<collection>/` still wins 
 
 ## Fieldsets
 
-`uamsweb_post_curation`, `uamsweb_post_subject_matter`, `uamsweb_post_settings` and `uamsweb_block_news`. The blueprints also import the host's shared fieldsets by bare handle (`uamsweb_common`, `uamsweb_post_behavior` and others), so the host keeps those.
+`uamsweb_post_curation`, `uamsweb_post_subject_matter`, `uamsweb_post_settings` and `uamsweb_block_news`. The blueprints also import the host's shared fieldsets by bare handle (`uamsweb_post_entry_header`, `uamsweb_post_behavior` and others), so the host keeps those.
 
 The post blueprints import the SEO and sitemap fields from `aether-seo`, as `aether-seo::uamsweb_entry_seo_meta`, `aether-seo::uamsweb_entry_seo_robots` and `aether-seo::uamsweb_entry_sitemap`. Since v0.5.0.
 
@@ -121,7 +122,7 @@ For `source` and `type`, a non-empty tag parameter wins, and the query string (`
 
 The tag returns the posts under the alias, `no_results`, `total_results`, `active_type` (the recognized type, else empty), `active_source` and a `paginate` set with `current_page`, `total_pages`, `prev_page` and `next_page`. The pagination links carry the filters that arrived in the query string.
 
-The organization defaults to the current site's department organization, read through the `DepartmentHubOrganizationLookup` contract from `aether-shared`. A site with no organization, or a host that binds no lookup, gets an unscoped newsroom listing rather than an empty page.
+The organization defaults to the current site's department organization, read through the `DepartmentHubOrganizationLookup` contract from `aether-shared`. A site with no organization, or a host that binds no lookup, gets a listing not filtered by organization rather than an empty page.
 
 ```antlers
 {{ news_archive as="posts" }}
@@ -164,7 +165,7 @@ The lead count is the `lead_count` parameter, else the hub entry's `lead_count` 
 
 ## The posts feed
 
-Since v0.2.0. Each site that the `posts` collection is enabled on serves `{site}/feed.xml`: the 10 most recent published posts, newest first, each with its excerpt rather than its full content. Draft and scheduled posts are left out, and so are "Editors Only" and password-protected posts, because their linked pages would 404 or ask for a password.
+Since v0.2.0. Each site that the `posts` collection is enabled on serves `{site}/feed.xml`: the 10 most recent published posts, newest first, each with its stored excerpt (empty when the post has none) rather than its full content. Draft and scheduled posts are left out, and so are "Editors Only" and password-protected posts, because their linked pages would 404 or ask for a password.
 
 "Editors Only" posts are also left out of the News block, the news archive, the News home, springboard and department hub sections, the posts listing, the category and tag archives, and the Related Stories list. They are left out for every reader, editors included, because a cached listing page is served to everyone.
 
@@ -175,6 +176,7 @@ The route is registered under every site's URL prefix, and each request decides 
 - **Reverse references.** Each post exposes `referenced_by_posts`: the posts that name it in their `related_posts` field, derived when the entry is read. The editor of one post sets `related_posts`; the other post gains the reverse link without being edited.
 - **Related news.** Since v0.6.0. On a host that has the `clinical_expertise` and `clinical_locations` collections, each of their entries exposes `related_news`: the four newest published posts, from any site, that name the entry in their `areas_of_expertise` or `clinical_locations` field. "Editors Only" and password-protected posts are left out for every reader. A localized entry also reads the posts that name the entry it came from. The value is empty when no post names the entry.
 - **Reading metrics.** Since v0.3.0. Each post exposes `word_count` and `reading_time`, derived when the entry is read.
+- **Automatic excerpt.** Since v0.8.0. Each post exposes `automatic_excerpt`: its `content` as plain text, cut by `safe_truncate` at 160 characters. It is empty for a post with no body text. The category archive prints it when a post stores no excerpt.
 
 ## News release media contacts
 
@@ -209,9 +211,9 @@ The add-on registers the `uamsweb_block_news` page builder block, with its field
 Added after the host's views, so a copy of one in the host's `resources/views` wins.
 
 - `posts`: `index`, `post`, `news_release`, `audio`, `video`, and the partials `_card`, `_listing`, `_news_archive` and `components/`.
-- `post_categories`: `show`.
+- `post_categories`: `show` and the partial `_category_entries`.
 - `post_tags`: `show`.
-- `page_builder`: `_uamsweb_block_news`.
+- `page_builder`: `_uamsweb_block_news` and `components/_news_fallback_image`.
 - `pdf`: `news_release`.
 
 ## Example
