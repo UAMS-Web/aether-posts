@@ -120,6 +120,7 @@ class NewsReleasePdfGenerator
      *
      * Temporarily sets Site::setCurrent() to the entry's site so tags and globals
      * align, then restores the previous current site in a `finally` block.
+     * Photos in the release's text are left out (see NewsReleasePhotoRemover).
      * Root-relative `src="/…"` attributes are rewritten to absolute URLs using
      * self::siteOrigin() for headless Chrome.
      *
@@ -158,6 +159,9 @@ class NewsReleasePdfGenerator
 
             // Render HTML via Antlers using the augmented context
             $html = (string) Antlers::parse($template, $context, true);
+
+            // Leave out the photos of the release's text, as the news site's release PDFs do
+            $html = new NewsReleasePhotoRemover()->remove($html);
 
             // Rewrite root-relative asset paths to absolute URLs for PDF rendering
             $html = $this->absolutizeRootRelativeSrcAttributes(
