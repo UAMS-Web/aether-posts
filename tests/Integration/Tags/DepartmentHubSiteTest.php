@@ -13,6 +13,7 @@ use Statamic\Facades\Site;
 use UAMSWeb\Aether\Shared\Contracts\DepartmentHubOrganizationLookup;
 use UAMSWeb\Aether\Shared\Contracts\DepartmentHubPeopleLookup;
 use UAMSWebAetherPosts\Tags\DepartmentHub;
+use UAMSWebAetherPosts\Tests\Support\TemporaryPaths;
 
 covers(DepartmentHub::class);
 
@@ -227,7 +228,7 @@ beforeEach(function (): void {
     }
 
     // Blueprints served from directories of this test's own, in place of the add-on's, which import the host's fieldsets
-    $postsDirectory = sys_get_temp_dir().'/aether-posts-hub-posts-'.uniqid('', true);
+    $postsDirectory = TemporaryPaths::make('aether-posts-hub-posts');
     mkdir($postsDirectory);
     foreach (['post', 'video'] as $handle) {
         file_put_contents("{$postsDirectory}/{$handle}.yaml", <<<'YAML'
@@ -244,7 +245,7 @@ YAML);
     Blueprint::addNamespace('collections.posts', $postsDirectory);
 
     // The hub page's own blueprint, so a real entry augments `lead_count` the way the shipped template sees it
-    $pagesDirectory = sys_get_temp_dir().'/aether-posts-hub-pages-'.uniqid('', true);
+    $pagesDirectory = TemporaryPaths::make('aether-posts-hub-pages');
     mkdir($pagesDirectory);
     file_put_contents("{$pagesDirectory}/department_hub.yaml", <<<'YAML'
 title: Department hub

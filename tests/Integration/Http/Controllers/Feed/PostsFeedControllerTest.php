@@ -11,6 +11,7 @@ use Statamic\Facades\Entry;
 use Statamic\Facades\Site;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use UAMSWebAetherPosts\Http\Controllers\Feed\PostsFeedController;
+use UAMSWebAetherPosts\Tests\Support\TemporaryPaths;
 
 /**
  * Behavioral coverage for {@see PostsFeedController}, the outbound RSS 2.0 feed
@@ -111,7 +112,7 @@ beforeEach(function (): void {
 
     // Serve a minimal `posts` blueprint with the two gate fields the `uamsweb_common_status`
     // fieldset gives a real post, in place of the add-on's, which imports the host's fieldsets
-    $directory = sys_get_temp_dir().'/aether-posts-feed-'.uniqid('', true);
+    $directory = TemporaryPaths::make('aether-posts-feed');
     mkdir($directory);
     file_put_contents($directory.'/post.yaml', <<<'YAML'
 title: Post
