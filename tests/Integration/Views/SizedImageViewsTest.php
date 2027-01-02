@@ -6,6 +6,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\View;
 use Illuminate\View\FileViewFinder;
 use Statamic\Tags\Tags;
+use UAMSWebAetherPosts\Tests\Support\TemporaryPaths;
 
 /**
  * The post card and the five layouts of the News block print each image resized to the width the
@@ -121,7 +122,7 @@ function sizedImagePost(array $extra = []): array
 }
 
 beforeEach(function (): void {
-    $stubs = sys_get_temp_dir().'/aether-posts-sized-'.uniqid('', true);
+    $stubs = TemporaryPaths::make('aether-posts-sized');
     $views = [
         'page_builder/_uamsweb_block.antlers.html' => '<section>{{ slot }}</section>',
         'typography/_media_credit.antlers.html' => '',

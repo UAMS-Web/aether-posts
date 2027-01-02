@@ -12,6 +12,7 @@ use Statamic\Facades\Site;
 use Statamic\Structures\CollectionStructure;
 use Statamic\Structures\CollectionTree;
 use UAMSWebAetherPosts\Services\Posts\NewsSyndicationQueryService;
+use UAMSWebAetherPosts\Tests\Support\TemporaryPaths;
 
 covers(NewsSyndicationQueryService::class);
 
@@ -152,7 +153,7 @@ beforeEach(function (): void {
     $categories->save();
 
     // Post blueprints served from a directory of this test's own, in place of the add-on's, which import the host's fieldsets
-    $directory = sys_get_temp_dir().'/aether-posts-nsq-'.uniqid('', true);
+    $directory = TemporaryPaths::make('aether-posts-nsq');
     mkdir($directory);
     foreach (['post', 'video'] as $handle) {
         file_put_contents("{$directory}/{$handle}.yaml", <<<'YAML'
@@ -484,7 +485,7 @@ it('builds a type section of one blueprint, filtered by organization, sticky fir
     nsqPost('g-elsewhere', '2024-07-01', ['related_organizations' => ['org-a']], site: 'other');
 
     // A page on a blueprint of the same handle, so only the collection keeps it out
-    $directory = sys_get_temp_dir().'/aether-posts-nsq-pages-'.uniqid('', true);
+    $directory = TemporaryPaths::make('aether-posts-nsq-pages');
     mkdir($directory);
     file_put_contents("{$directory}/post.yaml", "title: Post\nsections:\n  main:\n    display: Main\n    fields:\n      - { handle: title, field: { type: text } }\n");
     Blueprint::addNamespace('collections.pages', $directory);

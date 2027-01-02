@@ -13,6 +13,7 @@ use Statamic\Facades\Site;
 use UAMSWeb\Aether\Shared\Contracts\DepartmentHubOrganizationLookup;
 use UAMSWebAetherPosts\Services\Posts\NewsSyndicationQueryService;
 use UAMSWebAetherPosts\Tags\NewsArchive;
+use UAMSWebAetherPosts\Tests\Support\TemporaryPaths;
 
 /**
  * Behavioral coverage for `NewsSyndicationQueryService::paginateArchive()` and the `news_archive` tag
@@ -146,7 +147,7 @@ beforeEach(function (): void {
     // Two blueprints on the collection so the `type` axis has something to
     // narrow by; both carry the association + behavior fields under test.
     // Served from a directory of this test's own, in place of the add-on's, which imports the host's fieldsets
-    $directory = sys_get_temp_dir().'/aether-posts-archive-'.uniqid('', true);
+    $directory = TemporaryPaths::make('aether-posts-archive');
     mkdir($directory);
     foreach (['post', 'video'] as $handle) {
         file_put_contents("{$directory}/{$handle}.yaml", <<<'YAML'

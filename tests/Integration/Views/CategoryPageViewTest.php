@@ -9,6 +9,7 @@ use Statamic\Entries\Entry;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry as EntryFacade;
+use UAMSWebAetherPosts\Tests\Support\TemporaryPaths;
 
 /**
  * A category page prints the category's name as its heading and each post as WordPress lists it
@@ -46,7 +47,7 @@ beforeEach(function (): void {
     CollectionFacade::make('post_categories')->save();
 
     // A blueprint of this test's own, in place of the add-on's, which imports the host's fieldsets
-    $blueprints = sys_get_temp_dir().'/aether-posts-category-blueprint-'.uniqid('', true);
+    $blueprints = TemporaryPaths::make('aether-posts-category-blueprint');
     mkdir($blueprints);
     file_put_contents($blueprints.'/post.yaml', <<<'YAML'
 title: Post
@@ -62,7 +63,7 @@ YAML);
     Blueprint::addNamespace('collections.posts', $blueprints);
 
     // The host supplies these partials; each stub prints only its slot
-    $stubs = sys_get_temp_dir().'/aether-posts-category-views-'.uniqid('', true);
+    $stubs = TemporaryPaths::make('aether-posts-category-views');
     $partials = [
         'page_builder/components/container_row' => '{{ slot }}',
         'layout/_article' => '<main>{{ slot }}</main>',

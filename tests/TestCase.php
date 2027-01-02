@@ -10,6 +10,7 @@ use Statamic\Addons\Manifest;
 use Statamic\Testing\AddonTestCase;
 use UAMSWeb\Aether\Fieldtypes\ServiceProvider as FieldtypesServiceProvider;
 use UAMSWebAetherPosts\ServiceProvider;
+use UAMSWebAetherPosts\Tests\Support\TemporaryPaths;
 
 /**
  * Base class for the Integration suite: boots a minimal Statamic through
@@ -169,10 +170,13 @@ abstract class TestCase extends AddonTestCase
     #[\Override]
     protected function tearDown(): void
     {
-        parent::tearDown();
-
-        // The files are throwaway: remove them with the test
-        (new Filesystem)->deleteDirectory($this->stacheDirectory);
+        try {
+            parent::tearDown();
+        } finally {
+            // The files are throwaway: remove them with the test, whether it passed or failed
+            (new Filesystem)->deleteDirectory($this->stacheDirectory);
+            TemporaryPaths::removeAll();
+        }
     }
 
     /**
