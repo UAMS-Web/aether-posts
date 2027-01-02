@@ -192,7 +192,9 @@ Since v0.2.0. Saving a published `news_release` entry makes its PDF; removing th
 
 When Chrome or Node cannot draw the PDF, or it cannot be stored, the release still saves, the error is written to the application log as `NewsReleasePdfGenerator: failed to generate or store PDF`, and the Control Panel shows an error toast. Other failures, such as a missing `news_releases` asset container (`NewsReleasePdfGenerator: asset container not found`), a release with no publish date or slug (`NewsReleasePdfGenerator: could not build PDF storage path`) and a PDF template that cannot be rendered (`GenerateNewsReleasePdf: listener failed`), log a warning and show no toast. See [Troubleshooting](Troubleshooting.md#a-news-release-saves-but-its-pdf-could-not-be-generated).
 
-The PDF template is `resources/views/pdf/news_release.antlers.html`. Like the other templates, it yields to a copy at the same path in the host's `resources/views`.
+Photos in the release's text are left out of the PDF, with their captions: an image block, a gallery, or an image inside running text. The release's web page still shows them, and the logo at the top of the PDF still prints.
+
+The PDF template is `resources/views/pdf/news_release.antlers.html`. Like the other templates, it yields to a copy at the same path in the host's `resources/views`. A copy keeps the class `pdf-generator-entry-content` on the element that holds the release's text, because photos are removed only inside it.
 
 ## News release assets
 
