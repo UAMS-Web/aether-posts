@@ -124,3 +124,11 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Queueing the build now, which adds the worker dependency and the hidden-release race against a wait nobody has measured, and leaves the failure message without a place to appear.
 
 **Companion.** `UAMS-Web/aether-posts#230`, `UAMS-Web/aether-posts#238`.
+
+## 2026-12-30: News release media contacts use the shared person check (UAMS-Web/uams-operations#426)
+
+**Decision.** The media contacts component decides whom to list, and counts them for its heading, with the shared person check, reading `visibility_level` from each person. The repository owner decided the rule it applies.
+
+**Why.** Being added to the media contact group is the choice to publish a person's contact details there.
+
+**Rejected.** Counting every published person in the group without the check.

@@ -10,12 +10,22 @@
 	        - lists this category's posts newest-first, sourced from the post's
 	          `post_categories` entries reference via the `posts_in_post_category`
 	          scope (not the retired taxonomy term).
-	      Breadcrumbs (the parent chain) render from the global header's
+	      The heading is the category's name alone and each post is a linked title, excerpt and
+      "Filed Under:" categories, as the WordPress category page prints them
+      (UAMS-Web/aether-posts#253); the add-on prints both itself rather than through
+      `taxonomies/term_archive` and its card listing. A site that wants another layout
+      overrides this view.
+      Breadcrumbs (the parent chain) render from the global header's
 	      `nav:breadcrumbs`, which walks this collection's structure tree — no
 	      per-template code. `post_tags` is a collection too since UAMS-Web/uams-statamic-archive#2532, with its
 	      own archive at `post_tags/show`.
 #}}
-{{ partial:taxonomies/term_archive taxonomy="post_categories" }}
+{{ partial:layout/article title_options="none" article_class="term-archive" }}
+	{{ partial:layout/entry-content content_width="false" }}
+	{{# The category's name is editor/importer input; Antlers is raw-by-default, so strip + entity-encode. #}}
+	<header class="term-archive-header">
+		<h1 class="page-title">{{ title | strip_tags | entities }}</h1>
+	</header>
 	{{# Child categories — only rendered when this category has structure children. #}}
 	{{ collection:post_categories :parent:is="id" sort="title:asc" as="child_categories" }}
 		{{ unless no_results }}
@@ -33,6 +43,7 @@
 
 	{{# This category's posts, newest first, via the entries reference. #}}
 	{{ collection:posts query_scope="posts_in_post_category" category="{{ id }}" editors_only:not="true" sort="date:desc" paginate="10" as="posts" }}
-		{{ partial:taxonomies/term_archive_posts }}
+		{{ partial:post_categories/category_entries }}
 	{{ /collection:posts }}
-{{ /partial:taxonomies/term_archive }}
+	{{ /partial:layout/entry-content }}
+{{ /partial:layout/article }}

@@ -1,0 +1,47 @@
+{{#
+	@name Category entries
+	@desc The posts of a category page as WordPress lists them: each post's linked title, its excerpt
+	      and the categories it is filed under (UAMS-Web/aether-posts#253). Rendered inside a
+	      `collection:posts ... as="posts"` pair, so `posts`, `no_results` and `paginate` are in scope.
+#}}
+{{ partial:page_builder/components/container_row }}
+	<div class="col-12">
+		{{ if no_results }}
+			<p class="posts-empty">There are no posts here yet. Please check back soon.</p>
+		{{ else }}
+			{{ posts }}
+				{{# Post titles, excerpts and category names are editor/importer input; Antlers is raw-by-default. #}}
+				<article class="entry" aria-label="{{ title | strip_tags | sanitize }}">
+					<header class="entry-header">
+						<h2 class="entry-title"><a href="{{ url }}">{{ title | strip_tags | sanitize }}</a></h2>
+					</header>
+					{{ if excerpt }}
+						<div class="entry-content clearfix"><p>{{ excerpt | strip_tags | sanitize }}</p></div>
+					{{ /if }}
+					{{# `| count` gates the loop: an empty relation arrives as a truthy query builder, and looping it would print the post itself as its own category (UAMS-Web/uams-statamic-archive#2026). #}}
+					{{ if post_categories | count }}
+						<footer class="entry-footer">
+							<p class="entry-meta"><span class="entry-categories">Filed Under: {{ post_categories }}<a href="{{ url }}" rel="category tag">{{ title | strip_tags | sanitize }}</a>{{ unless last }}, {{ /unless }}{{ /post_categories }}</span></p>
+						</footer>
+					{{ /if }}
+				</article>
+			{{ /posts }}
+
+			{{ if paginate:total_pages > 1 }}
+				<nav class="posts-pagination" aria-label="Posts pagination">
+					<ul class="pagination">
+						{{ if paginate:prev_page }}
+							<li class="page-item"><a class="page-link" href="{{ paginate:prev_page }}" rel="prev">Previous</a></li>
+						{{ /if }}
+						<li class="page-item active" aria-current="page">
+							<span class="page-link">Page {{ paginate:current_page }} of {{ paginate:total_pages }}</span>
+						</li>
+						{{ if paginate:next_page }}
+							<li class="page-item"><a class="page-link" href="{{ paginate:next_page }}" rel="next">Next</a></li>
+						{{ /if }}
+					</ul>
+				</nav>
+			{{ /if }}
+		{{ /if }}
+	</div>
+{{ /partial:page_builder/components/container_row }}

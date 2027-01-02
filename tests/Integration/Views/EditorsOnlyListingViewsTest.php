@@ -64,6 +64,8 @@ YAML);
         'posts/_card' => '[{{ title }}]',
         'taxonomies/_term_archive' => '{{ slot }}',
         'taxonomies/_term_archive_posts' => '{{ posts }}[{{ title }}]{{ /posts }}',
+        'layout/_article' => '{{ slot }}',
+        'layout/_entry-content' => '{{ slot }}',
     ];
     foreach ($partials as $name => $template) {
         $file = "{$stubs}/{$name}.antlers.html";
@@ -89,8 +91,9 @@ it('leaves an Editors Only post out of a listing view', function (string $view, 
     /** @var view-string $view */
     $html = View::make($view, ['id' => $id])->render();
 
-    expect($html)->toContain('[Post unset]')
-        ->toContain('[Post off]')
+    // The category page prints its own list, the others the host's stub
+    expect($html)->toContain('Post unset')
+        ->toContain('Post off')
         ->not->toContain('Post on');
 })->with([
     'posts listing' => ['aether-posts::posts._listing', ''],
