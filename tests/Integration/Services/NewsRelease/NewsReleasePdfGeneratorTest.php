@@ -668,6 +668,18 @@ it('words the editor message as a whole sentence pair that names Node and Chrome
     );
 });
 
+it('leaves the photos of the release out of the document, and keeps the logo', function (): void {
+    $generator = Mockery::mock(NewsReleasePdfGenerator::class)->makePartial();
+    $generator->shouldReceive('buildPdfAntlersContext')->andReturn([]);
+    Antlers::shouldReceive('parse')->once()->andReturn(
+        '<header><img src="https://cdn.test/logo.png"></header><div class="pdf-generator-entry-content"><p>Text.</p><figure><img src="/photo.jpg" alt="A nurse"></figure></div>'
+    );
+
+    expect($generator->renderPressReleaseHtml(newsReleasePdfGeneratorMakeEntryMock()))
+        ->toContain('<header><img src="https://cdn.test/logo.png"></header><div class="pdf-generator-entry-content"><p>Text.</p></div>')
+        ->not->toContain('photo.jpg');
+});
+
 it('returns the rendered document as a string when Antlers hands back a stringable', function (): void {
     $generator = Mockery::mock(NewsReleasePdfGenerator::class)->makePartial();
     $generator->shouldReceive('buildPdfAntlersContext')->andReturn([]);
