@@ -15,7 +15,7 @@ use UAMSWebAetherPosts\Services\Posts\PostsAutomaticExcerptService;
 final readonly class PostsAutomaticExcerptCollectionComputedRegistrar
 {
     /**
-     * @param  PostsAutomaticExcerptService  $excerpts  Builds the 55-word excerpt from the post body.
+     * @param  PostsAutomaticExcerptService  $excerpts  Builds the 160-character excerpt from the post body.
      */
     public function __construct(
         private PostsAutomaticExcerptService $excerpts

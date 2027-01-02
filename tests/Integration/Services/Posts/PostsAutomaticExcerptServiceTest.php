@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Statamic\Entries\Entry;
+use Statamic\Statamic;
 use UAMSWebAetherPosts\Services\Posts\PostsAutomaticExcerptService;
 use UAMSWebAetherPosts\Services\Posts\PostsReadingMetricsService;
 
@@ -28,28 +29,24 @@ function automaticExcerptEntry(mixed $content): Entry
     return $entry;
 }
 
-/**
- * The text of the given number of numbered words: "w1 w2 ... wN".
- */
-function automaticExcerptWords(int $count): string
-{
-    return implode(' ', array_map(static fn (int $n): string => 'w'.$n, range(1, $count)));
-}
-
-it('keeps the whole body when it holds no more than 55 words', function (int $count): void {
+it('keeps a body of 160 characters or fewer whole', function (): void {
     $service = new PostsAutomaticExcerptService(new PostsReadingMetricsService);
+    $body = str_repeat('a', 159).'b';
 
-    expect($service->excerpt(automaticExcerptEntry(automaticExcerptWords($count))))->toBe(automaticExcerptWords($count));
-})->with([1, 54, 55]);
+    expect($service->excerpt(automaticExcerptEntry($body)))->toBe($body)
+        ->and($service->excerpt(automaticExcerptEntry('short text')))->toBe('short text');
+});
 
-it('cuts a longer body at 55 words and marks the cut', function (int $count): void {
+it('cuts a longer body as safe_truncate does at 160 characters, on a word boundary and with no ending', function (): void {
     $service = new PostsAutomaticExcerptService(new PostsReadingMetricsService);
+    $body = 'Lung cancer screening is recommended for adults aged fifty to eighty who smoke or quit within the last fifteen years. Talk with your doctor about whether a low dose scan is right for you and what the results mean.';
 
-    $excerpt = $service->excerpt(automaticExcerptEntry(automaticExcerptWords($count)));
+    $excerpt = $service->excerpt(automaticExcerptEntry($body));
 
-    expect($excerpt)->toBe(automaticExcerptWords(55).' […]')
-        ->and(explode(' ', $excerpt))->toHaveCount(56);
-})->with([56, 200]);
+    expect($excerpt)->toBe('Lung cancer screening is recommended for adults aged fifty to eighty who smoke or quit within the last fifteen years. Talk with your doctor about whether a low')
+        ->and(mb_strlen($excerpt))->toBeLessThanOrEqual(160)
+        ->and($excerpt)->toBe(Statamic::modify($body)->modify('safe_truncate', [160]));
+});
 
 it('reads the body as plain text with markup and runs of whitespace collapsed', function (): void {
     $service = new PostsAutomaticExcerptService(new PostsReadingMetricsService);

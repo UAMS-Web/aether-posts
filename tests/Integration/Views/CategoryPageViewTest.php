@@ -120,17 +120,16 @@ it('prints each post as a linked title, its excerpt and the categories it is fil
         ->toContain('rel="category tag">Nutrition</a>');
 });
 
-it('prints the first 55 words of the body for a post that stores no excerpt, and nothing for one with no text', function (): void {
-    $words = implode(' ', array_map(static fn (int $n): string => 'w'.$n, range(1, 56)));
-    categoryPageEntry('posts', 'two', ['title' => 'Long Body Post', 'content' => '<p>'.$words.'</p>', 'post_categories' => ['cat']]);
+it('prints the body cut at 160 characters for a post that stores no excerpt, and nothing for one with no text', function (): void {
+    $body = 'Lung cancer screening is recommended for adults aged fifty to eighty who smoke or quit within the last fifteen years. Talk with your doctor about whether a low dose scan is right for you and what the results mean.';
+    categoryPageEntry('posts', 'two', ['title' => 'Long Body Post', 'content' => '<p>'.$body.'</p>', 'post_categories' => ['cat']]);
     categoryPageEntry('posts', 'three', ['title' => 'Empty Body Post', 'post_categories' => ['cat']]);
     categoryPageEntry('posts', 'four', ['title' => 'Stored Wins Post', 'excerpt' => 'Stored words.', 'content' => '<p>Body words.</p>', 'post_categories' => ['cat']]);
 
     $html = categoryPageHtml();
-    $cut = implode(' ', array_map(static fn (int $n): string => 'w'.$n, range(1, 55)));
 
-    expect($html)->toContain('<div class="entry-content clearfix"><p>'.$cut.' […]</p></div>')
-        ->not->toContain('w56')
+    expect($html)->toContain('<div class="entry-content clearfix"><p>Lung cancer screening is recommended for adults aged fifty to eighty who smoke or quit within the last fifteen years. Talk with your doctor about whether a low</p></div>')
+        ->not->toContain('dose scan')
         ->toContain('<p>Stored words.</p>')
         ->not->toContain('Body words.');
     // The post with no excerpt and no body prints its title and no excerpt block
