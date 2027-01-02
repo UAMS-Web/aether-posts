@@ -9,6 +9,7 @@ use Statamic\Entries\Entry;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry as EntryFacade;
+use UAMSWebAetherPosts\Tests\Support\TemporaryPaths;
 
 /**
  * A category page prints the category's name as its heading and each post as WordPress lists it
@@ -46,7 +47,7 @@ beforeEach(function (): void {
     CollectionFacade::make('post_categories')->save();
 
     // A blueprint of this test's own, in place of the add-on's, which imports the host's fieldsets
-    $blueprints = sys_get_temp_dir().'/aether-posts-category-blueprint-'.uniqid('', true);
+    $blueprints = TemporaryPaths::make('aether-posts-category-blueprint');
     mkdir($blueprints);
     file_put_contents($blueprints.'/post.yaml', <<<'YAML'
 title: Post
@@ -62,7 +63,7 @@ YAML);
     Blueprint::addNamespace('collections.posts', $blueprints);
 
     // The host supplies these partials; each stub prints only its slot
-    $stubs = sys_get_temp_dir().'/aether-posts-category-views-'.uniqid('', true);
+    $stubs = TemporaryPaths::make('aether-posts-category-views');
     $partials = [
         'page_builder/components/container_row' => '{{ slot }}',
         'layout/_article' => '<main>{{ slot }}</main>',
@@ -117,4 +118,21 @@ it('prints each post as a linked title, its excerpt and the categories it is fil
         ->toContain('Filed Under:')
         ->toContain('rel="category tag">Ask a Doctor</a>, <a')
         ->toContain('rel="category tag">Nutrition</a>');
+});
+
+it('prints the body cut at 160 characters for a post that stores no excerpt, and nothing for one with no text', function (): void {
+    $body = 'Lung cancer screening is recommended for adults aged fifty to eighty who smoke or quit within the last fifteen years. Talk with your doctor about whether a low dose scan is right for you and what the results mean.';
+    categoryPageEntry('posts', 'two', ['title' => 'Long Body Post', 'content' => '<p>'.$body.'</p>', 'post_categories' => ['cat']]);
+    categoryPageEntry('posts', 'three', ['title' => 'Empty Body Post', 'post_categories' => ['cat']]);
+    categoryPageEntry('posts', 'four', ['title' => 'Stored Wins Post', 'excerpt' => 'Stored words.', 'content' => '<p>Body words.</p>', 'post_categories' => ['cat']]);
+
+    $html = categoryPageHtml();
+
+    expect($html)->toContain('<div class="entry-content clearfix"><p>Lung cancer screening is recommended for adults aged fifty to eighty who smoke or quit within the last fifteen years. Talk with your doctor about whether a low</p></div>')
+        ->not->toContain('dose scan')
+        ->toContain('<p>Stored words.</p>')
+        ->not->toContain('Body words.');
+    // The post with no excerpt and no body prints its title and no excerpt block
+    $empty = strstr((string) strstr($html, 'Empty Body Post'), '</article>', true);
+    expect($empty)->not->toContain('entry-content');
 });

@@ -8,6 +8,7 @@ use Statamic\Facades\Collection;
 use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\Site;
 use UAMSWebAetherPosts\Services\ComputedFields\Reverse\RelatedNewsComputedValues;
+use UAMSWebAetherPosts\Tests\Support\TemporaryPaths;
 
 covers(RelatedNewsComputedValues::class);
 
@@ -32,7 +33,7 @@ beforeEach(function (): void {
     }
 
     // A post blueprint of this test's own, in place of the add-on's, which import the host's fieldsets
-    $directory = sys_get_temp_dir().'/aether-posts-rnc-'.uniqid('', true);
+    $directory = TemporaryPaths::make('aether-posts-rnc');
     mkdir($directory);
     file_put_contents("{$directory}/post.yaml", <<<'YAML'
 title: Post

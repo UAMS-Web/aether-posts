@@ -20,7 +20,7 @@ Fill in the title, then pick the category and the tag you created in steps 1 and
 
 ## 4. View it
 
-Publish the post and open its URL. The page renders through the add-on's `posts/post` template. A category's archive renders through `post_categories/show`, and a tag's through `post_tags/show`. The category archive prints the category's name alone as its heading, and each post as a linked title, its excerpt and the categories it is filed under, as the WordPress category page does; a site that wants another layout overrides `post_categories/show`.
+Publish the post and open its URL. The page renders through the add-on's `posts/post` template. A category's archive renders through `post_categories/show`, and a tag's through `post_tags/show`. The category archive prints the category's name alone as its heading, and each post as a linked title, its excerpt and the categories it is filed under, as the WordPress category page does (a post that stores no excerpt shows its body cut by the `safe_truncate` modifier at 160 characters, on a word boundary and with no ending, through the `automatic_excerpt` computed value; a post with no body text shows none); a site that wants another layout overrides `post_categories/show`.
 
 **Note:** the templates call the host's own partials and fieldsets by name, so a site that lacks them fails where one is called. See [Host requirements (README)](https://github.com/UAMS-Web/aether-posts#host-requirements).
 
