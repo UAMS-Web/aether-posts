@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Statamic\Entries\Entry;
+use Statamic\Modifiers\Modify;
 use Statamic\Statamic;
 use UAMSWebAetherPosts\Services\Posts\PostsAutomaticExcerptService;
 use UAMSWebAetherPosts\Services\Posts\PostsReadingMetricsService;
@@ -17,6 +18,17 @@ covers(PostsAutomaticExcerptService::class);
  *
  * @command  vendor/bin/pest tests/Integration/Services/Posts/PostsAutomaticExcerptServiceTest.php
  */
+
+/**
+ * What Statamic's `safe_truncate` modifier gives for the text at 160 characters.
+ */
+function automaticExcerptModifier(string $text): mixed
+{
+    /** @var Modify<array-key, mixed> $modify */
+    $modify = Statamic::modify($text);
+
+    return $modify->modify('safe_truncate', [160]);
+}
 
 /**
  * A posts entry whose `content` field holds the given value.
@@ -45,7 +57,7 @@ it('cuts a longer body as safe_truncate does at 160 characters, on a word bounda
 
     expect($excerpt)->toBe('Lung cancer screening is recommended for adults aged fifty to eighty who smoke or quit within the last fifteen years. Talk with your doctor about whether a low')
         ->and(mb_strlen($excerpt))->toBeLessThanOrEqual(160)
-        ->and($excerpt)->toBe(Statamic::modify($body)->modify('safe_truncate', [160]));
+        ->and($excerpt)->toBe(automaticExcerptModifier($body));
 });
 
 it('reads the body as plain text with markup and runs of whitespace collapsed', function (): void {
